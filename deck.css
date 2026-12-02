@@ -1,0 +1,261 @@
+/* From Ink to Ne Zha: shared look.
+   Palette: xuan paper, warm ink, cinnabar seal red, muted gold. */
+:root, section {
+  --paper: #F2EADB;
+  --paper-2: #E8DCC6;
+  --ink: #1C1A18;
+  --ink-text: #221E1A;
+  --body: #5A5046;
+  --body-dk: #B9AE9C;
+  --cinnabar: #A23A2A;
+  --cinnabar-lt: #D9674F;
+  --cinnabar-bg: #8E3426;
+  --gold: #C9A866;
+  --soft: #E9C9A8;
+}
+
+body { font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; color: #221E1A; }
+section { padding: 128px; box-sizing: border-box; }
+
+/* Slide backgrounds: paper, ink, and one cinnabar statement */
+.s-paper { background: var(--paper); color: var(--ink-text); }
+.s-ink { background: var(--ink); color: var(--paper); }
+.s-red { background: var(--cinnabar-bg); color: var(--paper); }
+
+/* Layout helpers */
+.stack { display: flex; flex-direction: column; gap: 24px; height: 824px; }
+.spacer { flex: 1; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 56px; }
+.col { display: flex; flex-direction: column; gap: 16px; }
+
+/* Type scale: 160 / 96 / 44 / 32 / 24 (brush glyphs are ornaments) */
+.eyebrow { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 6px; line-height: 1.2; }
+.t-xl { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 160px; font-weight: 600; line-height: 0.95; letter-spacing: -2px; font-variant-numeric: lining-nums; }
+.t-l { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 96px; font-weight: 600; line-height: 1.05; letter-spacing: -1px; font-variant-numeric: lining-nums; }
+.t-m { font-family: 'DM Sans', Verdana, sans-serif; font-size: 44px; font-weight: 500; line-height: 1.25; }
+.t-body { font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; font-weight: 400; line-height: 1.4; }
+.t-label { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: 1px; }
+.brush { font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif; font-weight: 400; line-height: 1; }
+.cn { font-family: 'Noto Serif SC', Georgia, serif; }
+
+/* Colour helpers */
+.c-red { color: var(--cinnabar); }
+.c-redlt { color: var(--cinnabar-lt); }
+.c-gold { color: var(--gold); }
+.c-body { color: var(--body); }
+.c-bodydk { color: var(--body-dk); }
+.c-soft { color: var(--soft); }
+.c-paper { color: var(--paper); }
+.c-ink { color: var(--ink-text); }
+
+/* Timeline years: these move between slides (magic move) */
+.yr { position: absolute; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; line-height: 1; text-align: left; font-variant-numeric: lining-nums; }
+.yr-sm { font-size: 44px; width: 120px; top: 512px; }
+.yr-hero { font-size: 160px; width: 436px; left: 128px; top: 120px; }
+.tl-cap { position: absolute; top: 660px; width: 250px; }
+
+/* The painter's seal that travels through the deck */
+.seal { position: absolute; background: var(--cinnabar); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; }
+.seal .seal-ch { font-family: 'Noto Serif SC', Georgia, serif; font-weight: 700; color: var(--paper); line-height: 1; }
+.seal-lg { left: 1148px; top: 700px; width: 116px; height: 212px; }
+.seal-lg .seal-ch { font-size: 72px; }
+.seal-sm { left: 1736px; top: 852px; width: 56px; height: 100px; gap: 4px; }
+.seal-sm .seal-ch { font-size: 28px; }
+.seal-ink { background: var(--ink); }
+.seal-ink .seal-ch { color: var(--body-dk); }
+
+/* Clip frame: an empty picture until a clip is added */
+.clip { position: absolute; background: var(--ink); border-radius: 4px; object-fit: cover; }
+.clip-d { background: #2B2724; border: 1px solid rgba(242, 234, 219, 0.16); }
+
+/* Game-show guess cards (hook) */
+.cards3 { position: absolute; left: 128px; top: 448px; width: 1664px; display: flex; flex-direction: row; gap: 56px; }
+.gcard { flex: 1; background: rgba(242, 234, 219, 0.06); border: 1px solid rgba(242, 234, 219, 0.18); border-radius: 12px; padding: 28px 32px; display: flex; flex-direction: column; gap: 8px; }
+.gcard .g-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--paper); }
+.gcard .g-year { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 500; line-height: 1.3; color: var(--body-dk); }
+
+/* Red "no" stamps, the 1960 ring, the answer stamp */
+.nostamp { position: absolute; top: 470px; width: 104px; height: 104px; box-sizing: border-box; background: var(--cinnabar); border-radius: 10px; font-family: 'Noto Serif SC', Georgia, serif; font-weight: 700; font-size: 72px; line-height: 104px; text-align: center; color: var(--paper); }
+.ring { position: absolute; border: 5px solid var(--cinnabar); border-radius: 50%; box-sizing: border-box; }
+.ans { position: absolute; background: var(--cinnabar); color: var(--paper); border-radius: 8px; padding: 12px 24px; box-sizing: border-box; font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.4; }
+
+/* Film-card template: year, title and audience prompt left; clip and two click cards right */
+.fc-left { position: absolute; left: 128px; top: 300px; width: 720px; display: flex; flex-direction: column; gap: 16px; }
+.fc-cap { position: absolute; left: 912px; top: 128px; width: 880px; }
+.fc-clip { left: 912px; top: 176px; width: 880px; height: 495px; }
+.icard { position: absolute; top: 696px; width: 396px; border-radius: 10px; padding: 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.icard-l { background: var(--paper-2); }
+.icard-d { background: rgba(242, 234, 219, 0.07); border: 1px solid rgba(242, 234, 219, 0.16); }
+.icard-a { left: 912px; }
+.icard-b { left: 1324px; }
+
+/* A red answer stamp that sits in a text column */
+.stampline { align-self: flex-start; background: var(--cinnabar); color: var(--paper); border-radius: 8px; padding: 10px 22px; font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.4; }
+
+/* Gen Z grid cards */
+.gz { flex: 1; background: var(--paper-2); border-radius: 12px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
+.gz-media { position: relative; width: 324px; height: 220px; overflow: hidden; border-radius: 8px; background: var(--ink); }
+.gz-media .gz-bg { width: 324px; height: 220px; object-fit: cover; filter: blur(16px) brightness(0.6); }
+.gz-media .gz-fg { position: absolute; left: 0px; top: 0px; width: 324px; height: 220px; object-fit: contain; }
+.gz-media .gz-brush { position: absolute; left: 0px; top: 74px; width: 324px; font-size: 72px; text-align: center; color: var(--gold); }
+.gz .gz-yr { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 700; line-height: 1; color: var(--cinnabar); font-variant-numeric: lining-nums; }
+.gz .gz-t { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 600; line-height: 1.05; color: var(--ink-text); }
+.gz .gz-cn { font-family: 'Noto Serif SC', Georgia, serif; font-size: 24px; font-weight: 400; line-height: 1.3; color: var(--body); }
+.gz .gz-k { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; line-height: 1.3; color: var(--cinnabar); }
+.gz .gz-m { font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; font-weight: 400; line-height: 1.35; color: var(--ink-text); }
+
+/* Framed pictures: a paper mat with a soft shadow */
+.mat { position: absolute; background: var(--paper); padding: 12px; box-sizing: border-box; border-radius: 4px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+.photo-glow { position: absolute; object-fit: cover; border-radius: 6px; border: 1px solid rgba(201, 168, 102, 0.45); box-shadow: 0 0 80px rgba(226, 163, 111, 0.22); }
+
+/* Media frame for small stills: blurred copy behind, sharp picture in front */
+.media-bg { position: absolute; object-fit: cover; filter: blur(20px) brightness(0.55); border-radius: 4px; }
+.media-fg { position: absolute; object-fit: contain; }
+
+/* A 1980s television set (Black Cat Detective) */
+.tv { position: absolute; display: flex; flex-direction: row; align-items: center; gap: 30px; padding: 28px; box-sizing: border-box; border-radius: 32px; background: linear-gradient(180deg, #5A4030, #3A2A20); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+.tv-screen { width: 560px; height: 408px; object-fit: cover; border-radius: 22px; background: #111; }
+.tv-panel { display: flex; flex-direction: column; align-items: center; gap: 22px; width: 90px; }
+.tv-knob { width: 60px; height: 60px; border-radius: 30px; background: var(--gold); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25); }
+.tv-grille { width: 70px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.35); }
+.tv-leg { position: absolute; width: 56px; height: 34px; background: #2A1E18; border-radius: 0 0 10px 10px; }
+.scan { position: absolute; border-radius: 22px; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0px, rgba(0, 0, 0, 0.16) 2px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 5px); }
+
+/* Background music: a small spinning record that plays the slide's own track */
+.mchip { position: absolute; width: 64px; height: 64px; border-radius: 32px; object-fit: cover; }
+.mlabel { position: absolute; width: 680px; font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 500; line-height: 1.3; }
+
+/* Three-across cards (second golden age) */
+.gz3 .gz-media { width: 458px; height: 180px; }
+.gz3 .gz-media .gz-bg { width: 458px; height: 180px; }
+.gz3 .gz-media .gz-fg { width: 458px; height: 180px; }
+
+/* One-at-a-time sequences: a big clip on the left, the list on the right with the current item lit */
+.clist { position: absolute; left: 1130px; top: 340px; width: 590px; display: flex; flex-direction: column; gap: 12px; }
+.citem { border-radius: 10px; padding: 10px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; }
+.citem-on { background: var(--paper-2); border-left: 6px solid var(--cinnabar); padding: 18px 22px; }
+.citem-off { opacity: 0.45; }
+.citem .ci-k { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; line-height: 1.3; color: var(--cinnabar); }
+.citem .ci-t { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--ink-text); }
+.citem .ci-cn { font-family: 'Noto Serif SC', Georgia, serif; font-size: 24px; line-height: 1.3; color: var(--body); }
+.citem .ci-m { font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; line-height: 1.35; color: var(--ink-text); }
+.citem .ci-tech { font-family: 'DM Sans', Verdana, sans-serif; font-size: 26px; line-height: 1.35; color: var(--body); border-top: 2px solid rgba(162, 58, 42, 0.2); padding-top: 10px; margin-top: 4px; }
+.citem .ci-tech b { display: block; font-size: 18px; font-weight: 700; letter-spacing: 3px; color: var(--cinnabar); margin-bottom: 2px; }
+.tcard { position: absolute; border-radius: 10px; padding: 16px 18px; box-sizing: border-box; background: var(--paper-2); border-left: 6px solid var(--cinnabar); display: flex; flex-direction: column; gap: 6px; }
+.tcard .tc-k { font-family: 'DM Sans', Verdana, sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 3px; color: var(--cinnabar); }
+.tcard .tc-t { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; line-height: 1.3; color: var(--ink-text); }
+
+/* Technique strip (closing slide) */
+.tstrip { position: absolute; left: 128px; top: 548px; width: 1664px; display: flex; flex-direction: row; gap: 16px; }
+.ttile { flex: 1; background: var(--paper-2); border-radius: 10px; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ttile .tt-cn { font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif; font-size: 44px; line-height: 1; color: var(--cinnabar); }
+.ttile .tt-en { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 500; line-height: 1.3; color: var(--ink-text); text-align: center; }
+
+/* Sources slide */
+.src-col { position: absolute; top: 300px; width: 800px; display: flex; flex-direction: column; gap: 14px; }
+.src-col .src-h { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 4px; color: var(--cinnabar); }
+.src-col .src-i { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 400; line-height: 1.35; color: var(--ink-text); }
+
+/* Pills (bridge slide) */
+.pills { display: flex; flex-direction: row; flex-wrap: wrap; gap: 16px; }
+.pill { font-family: 'DM Sans', Verdana, sans-serif; font-size: 32px; font-weight: 500; line-height: 1.4; padding: 10px 24px; border-radius: 40px; }
+.pill-l { background: var(--paper-2); color: var(--ink-text); }
+.pill-r { background: var(--cinnabar); color: var(--paper); }
+
+/* The book on the bridge slide */
+.book { position: absolute; left: 128px; top: 340px; width: 380px; height: 520px; background: var(--ink); border-radius: 6px; padding: 44px 40px; box-sizing: border-box; transform: rotate(-3deg); box-shadow: 0 16px 48px rgba(28, 26, 24, 0.25); display: flex; flex-direction: column; gap: 20px; }
+.book .bk-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--paper); }
+.book .bk-by { font-family: 'DM Sans', Verdana, sans-serif; font-size: 24px; font-weight: 500; line-height: 1.3; color: var(--gold); }
+
+/* Roots slide rows */
+.rrow { display: flex; flex-direction: row; align-items: flex-start; gap: 28px; }
+.rrow .r-cn { width: 150px; font-size: 44px; }
+
+/* Arrival motion: finished look in the plain rule, start in "from" */
+@keyframes ca-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ca-ink { from { opacity: 0; filter: blur(18px); } to { opacity: 1; filter: blur(0px); } }
+@keyframes ca-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ca-stamp { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes ca-drift { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ca-risetilt { from { opacity: 0; transform: translateY(32px) rotate(-2deg); } to { opacity: 1; transform: translateY(0px) rotate(-2deg); } }
+.a-risetilt { transform: rotate(-2deg); animation: ca-risetilt 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes ca-sweep { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: translateX(0px); } }
+.a-sweep { animation: ca-sweep 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+
+.a-rise { animation: ca-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-ink { animation: ca-ink 1000ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-fade { animation: ca-fade 900ms ease-out both; animation-delay: calc(var(--i, 0) * 160ms); }
+.a-stamp { animation: ca-stamp 450ms cubic-bezier(0.3, 0.6, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-drift { animation: ca-drift 1400ms ease-out both; }
+
+/* Ten years ticking past (silence slide) */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@keyframes count { from { --n: 1966; } }
+.n-yr { animation: count 2.8s ease-in-out both; animation-delay: 500ms; }
+
+/* Entrances with character: from the borders, dropped, slapped, popped, unrolled, spun */
+@keyframes ca-inleft { from { opacity: 0; transform: translateX(-360px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ca-inright { from { opacity: 0; transform: translateX(360px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes ca-indown { from { opacity: 0; transform: translateY(-280px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ca-inup { from { opacity: 0; transform: translateY(280px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes ca-slap { 0% { opacity: 0; transform: rotate(-10deg) scale(1.8); } 55% { opacity: 1; transform: rotate(2deg) scale(0.94); } 78% { opacity: 1; transform: rotate(-1deg) scale(1.03); } 100% { opacity: 1; transform: rotate(0deg) scale(1); } }
+@keyframes ca-pop { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ca-unfurl { from { opacity: 0; transform: scaleX(0.04); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes ca-swing { 0% { opacity: 0; transform: translateY(-320px) rotate(-14deg); } 60% { opacity: 1; transform: translateY(14px) rotate(5deg); } 82% { opacity: 1; transform: translateY(-4px) rotate(-2deg); } 100% { opacity: 1; transform: translateY(0px) rotate(0deg); } }
+@keyframes ca-spin { from { opacity: 0; transform: rotate(-200deg) scale(0.2); } to { opacity: 1; transform: rotate(0deg) scale(1); } }
+.a-inleft { animation: ca-inleft 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-inright { animation: ca-inright 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-indown { animation: ca-indown 750ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-inup { animation: ca-inup 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-slap { animation: ca-slap 650ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-pop { animation: ca-pop 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-unfurl { animation: ca-unfurl 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-swing { animation: ca-swing 1100ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.a-spin { animation: ca-spin 1000ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+
+/* Decorations */
+.deco { position: absolute; }
+.hud { position: absolute; width: 64px; height: 64px; box-sizing: border-box; border-color: var(--cinnabar); border-style: solid; border-width: 0px; }
+
+/* Click-to-reveal steps */
+.fragment { opacity: 0; transform: translateY(24px); transition: opacity 600ms ease-out, transform 600ms ease-out; }
+.fragment.visible { opacity: 1; transform: translateY(0px); }
+.fragment.f-pop { opacity: 0; transform: translateY(32px) scale(0.9); transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fragment.f-pop.visible { opacity: 1; transform: translateY(0px) scale(1); }
+.fragment.f-stamp { opacity: 0; transform: rotate(-12deg) scale(1.8); transition: opacity 300ms ease-out, transform 300ms ease-out; }
+.fragment.f-stamp.visible { opacity: 1; transform: rotate(-12deg) scale(1); }
+.fragment.f-ring { opacity: 0; transform: scale(0.6); transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fragment.f-ring.visible { opacity: 1; transform: scale(1); }
+.fragment.f-tilt { opacity: 0; transform: rotate(-3deg) scale(1.4); transition: opacity 350ms ease-out, transform 350ms ease-out; }
+.fragment.f-tilt.visible { opacity: 1; transform: rotate(-3deg) scale(1); }
+.fragment.f-poptilt { opacity: 0; transform: translateY(32px) rotate(3deg) scale(0.9); transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fragment.f-poptilt.visible { opacity: 1; transform: translateY(0px) rotate(3deg) scale(1); }
+.fragment.f-ink { opacity: 0; filter: blur(16px); transition: opacity 800ms ease-out, filter 800ms ease-out; }
+.fragment.f-ink.visible { opacity: 1; filter: blur(0px); }
+/* Hanging cut-outs (cover): each drops on its string, bounces, swings and settles. Keyframes sampled from a damped pendulum; translate keeps the pivot at the top of the box. */
+.hang { animation-timing-function: linear; animation-fill-mode: both; }
+.hang-1 { animation-name: hang1; animation-duration: 2.89s; animation-delay: 0.90s; }
+@keyframes hang1 { 0% { transform: translate(0px, -460px) rotate(0deg); } 6.1% { transform: translate(0px, -366.9px) rotate(0deg); } 9.5% { transform: translate(0px, -234.6px) rotate(0deg); } 11.9% { transform: translate(0px, -103.8px) rotate(0deg); } 13.5% { transform: translate(0px, 0px) rotate(0deg); } 15.3% { transform: translate(-10.4px, 9.9px) rotate(2.71deg); } 17% { transform: translate(-19px, 4.1px) rotate(4.96deg); } 18.7% { transform: translate(-25.5px, -3.8px) rotate(6.67deg); } 20.5% { transform: translate(-29.9px, -5.4px) rotate(7.8deg); } 22.2% { transform: translate(-32px, -2.9px) rotate(8.36deg); } 23.9% { transform: translate(-32px, -1px) rotate(8.37deg); } 27.4% { transform: translate(-26.9px, -1.8px) rotate(7.01deg); } 30.8% { transform: translate(-17px, -0.8px) rotate(4.43deg); } 34.3% { transform: translate(-5.5px, 0.1px) rotate(1.43deg); } 37.8% { transform: translate(4.8px, -0.1px) rotate(-1.25deg); } 41.2% { transform: translate(11.9px, -0.3px) rotate(-3.1deg); } 44.7% { transform: translate(14.9px, -0.5px) rotate(-3.89deg); } 48.1% { transform: translate(14.1px, -0.5px) rotate(-3.67deg); } 51.6% { transform: translate(10.4px, -0.2px) rotate(-2.71deg); } 58.5% { transform: translate(0px, 0px) rotate(-0.01deg); } 65.4% { transform: translate(-6.5px, -0.1px) rotate(1.69deg); } 72.3% { transform: translate(-5.8px, -0.1px) rotate(1.52deg); } 79.3% { transform: translate(-1.2px, 0px) rotate(0.31deg); } 86.2% { transform: translate(2.6px, 0px) rotate(-0.67deg); } 93.1% { transform: translate(3.1px, 0px) rotate(-0.8deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.hang-2 { animation-name: hang2; animation-duration: 2.80s; animation-delay: 1.15s; }
+@keyframes hang2 { 0% { transform: translate(0px, -270px) rotate(0deg); } 4.8% { transform: translate(0px, -215.3px) rotate(0deg); } 7.5% { transform: translate(0px, -137.7px) rotate(0deg); } 9.4% { transform: translate(0px, -60.9px) rotate(0deg); } 10.7% { transform: translate(0px, 0px) rotate(0deg); } 12.5% { transform: translate(9.5px, 9.8px) rotate(-4.34deg); } 14.3% { transform: translate(16.9px, 3.8px) rotate(-7.79deg); } 16.1% { transform: translate(22px, -4.3px) rotate(-10.12deg); } 17.9% { transform: translate(24.4px, -5.8px) rotate(-11.24deg); } 19.6% { transform: translate(24.2px, -2.9px) rotate(-11.18deg); } 21.4% { transform: translate(21.9px, -0.6px) rotate(-10.07deg); } 25% { transform: translate(12.3px, -0.8px) rotate(-5.65deg); } 28.6% { transform: translate(0.4px, -0.2px) rotate(-0.2deg); } 32.1% { transform: translate(-9.1px, -0.2px) rotate(4.18deg); } 35.7% { transform: translate(-13.5px, -0.8px) rotate(6.19deg); } 39.3% { transform: translate(-12.3px, -0.6px) rotate(5.63deg); } 42.9% { transform: translate(-7.1px, -0.2px) rotate(3.23deg); } 46.4% { transform: translate(-0.5px, 0px) rotate(0.22deg); } 50% { transform: translate(4.9px, -0.1px) rotate(-2.24deg); } 57.1% { transform: translate(6.9px, -0.2px) rotate(-3.15deg); } 64.3% { transform: translate(0.4px, 0px) rotate(-0.18deg); } 71.4% { transform: translate(-4.1px, -0.1px) rotate(1.87deg); } 78.6% { transform: translate(-2.3px, 0px) rotate(1.06deg); } 85.7% { transform: translate(1.4px, 0px) rotate(-0.64deg); } 92.9% { transform: translate(2.1px, 0px) rotate(-0.98deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.hang-3 { animation-name: hang3; animation-duration: 2.90s; animation-delay: 1.40s; }
+@keyframes hang3 { 0% { transform: translate(0px, -470px) rotate(0deg); } 6.2% { transform: translate(0px, -374.8px) rotate(0deg); } 9.6% { transform: translate(0px, -239.7px) rotate(0deg); } 12% { transform: translate(0px, -106px) rotate(0deg); } 13.7% { transform: translate(0px, 0px) rotate(0deg); } 15.4% { transform: translate(-8.9px, 10px) rotate(2.27deg); } 17.1% { transform: translate(-16.4px, 4.3px) rotate(4.17deg); } 18.8% { transform: translate(-22.2px, -3.4px) rotate(5.66deg); } 20.6% { transform: translate(-26.3px, -5px) rotate(6.71deg); } 22.3% { transform: translate(-28.6px, -2.4px) rotate(7.31deg); } 24% { transform: translate(-29.3px, -0.6px) rotate(7.49deg); } 27.5% { transform: translate(-26.4px, -1.7px) rotate(6.74deg); } 30.9% { transform: translate(-19.3px, -1px) rotate(4.92deg); } 34.4% { transform: translate(-10.1px, -0.1px) rotate(2.58deg); } 37.8% { transform: translate(-1px, -0.1px) rotate(0.26deg); } 41.3% { transform: translate(6.3px, -0.1px) rotate(-1.62deg); } 44.7% { transform: translate(11px, -0.3px) rotate(-2.81deg); } 48.2% { transform: translate(12.7px, -0.4px) rotate(-3.24deg); } 51.7% { transform: translate(11.7px, -0.3px) rotate(-2.99deg); } 58.6% { transform: translate(4.9px, -0.1px) rotate(-1.25deg); } 65.5% { transform: translate(-2.4px, 0px) rotate(0.61deg); } 72.4% { transform: translate(-5.5px, -0.1px) rotate(1.39deg); } 79.3% { transform: translate(-4px, 0px) rotate(1.02deg); } 86.2% { transform: translate(-0.6px, 0px) rotate(0.15deg); } 93.1% { transform: translate(1.9px, 0px) rotate(-0.48deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.hang-4 { animation-name: hang4; animation-duration: 2.83s; animation-delay: 1.65s; }
+@keyframes hang4 { 0% { transform: translate(0px, -320px) rotate(0deg); } 5.2% { transform: translate(0px, -255.2px) rotate(0deg); } 8.1% { transform: translate(0px, -163.2px) rotate(0deg); } 10.2% { transform: translate(0px, -72.2px) rotate(0deg); } 11.6% { transform: translate(0px, 0px) rotate(0deg); } 13.3% { transform: translate(9.4px, 9.9px) rotate(-3.6deg); } 15.1% { transform: translate(17px, 3.9px) rotate(-6.52deg); } 16.9% { transform: translate(22.5px, -4px) rotate(-8.64deg); } 18.6% { transform: translate(25.7px, -5.6px) rotate(-9.88deg); } 20.4% { transform: translate(26.7px, -2.9px) rotate(-10.24deg); } 22.2% { transform: translate(25.5px, -0.9px) rotate(-9.8deg); } 25.7% { transform: translate(18.4px, -1.3px) rotate(-7.04deg); } 29.2% { transform: translate(7.6px, -0.4px) rotate(-2.91deg); } 32.8% { transform: translate(-3px, 0.1px) rotate(1.16deg); } 36.3% { transform: translate(-10.6px, -0.4px) rotate(4.05deg); } 39.9% { transform: translate(-13.6px, -0.6px) rotate(5.22deg); } 43.4% { transform: translate(-12.3px, -0.5px) rotate(4.7deg); } 46.9% { transform: translate(-7.8px, -0.2px) rotate(2.99deg); } 50.5% { transform: translate(-2.1px, 0px) rotate(0.82deg); } 57.5% { transform: translate(6.2px, -0.1px) rotate(-2.35deg); } 64.6% { transform: translate(5.7px, -0.1px) rotate(-2.19deg); } 71.7% { transform: translate(0.2px, 0px) rotate(-0.09deg); } 78.8% { transform: translate(-3.4px, 0px) rotate(1.3deg); } 85.8% { transform: translate(-2.6px, 0px) rotate(0.98deg); } 92.9% { transform: translate(0.3px, 0px) rotate(-0.11deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.hang-5 { animation-name: hang5; animation-duration: 2.93s; animation-delay: 1.90s; }
+@keyframes hang5 { 0% { transform: translate(0px, -560px) rotate(0deg); } 6.6% { transform: translate(0px, -446.6px) rotate(0deg); } 10.3% { transform: translate(0px, -285.6px) rotate(0deg); } 13% { transform: translate(0px, -126.3px) rotate(0deg); } 14.7% { transform: translate(0px, 0px) rotate(0deg); } 16.4% { transform: translate(-7.8px, 10.1px) rotate(1.66deg); } 18.1% { transform: translate(-14.5px, 4.5px) rotate(3.07deg); } 19.9% { transform: translate(-19.8px, -3.1px) rotate(4.21deg); } 21.6% { transform: translate(-23.8px, -4.5px) rotate(5.05deg); } 23.3% { transform: translate(-26.3px, -1.8px) rotate(5.59deg); } 25% { transform: translate(-27.5px, -0.1px) rotate(5.85deg); } 28.4% { transform: translate(-26.4px, -1.5px) rotate(5.62deg); } 31.8% { transform: translate(-21.7px, -1px) rotate(4.6deg); } 35.2% { transform: translate(-14.6px, -0.2px) rotate(3.11deg); } 38.6% { transform: translate(-6.9px, -0.2px) rotate(1.47deg); } 42% { transform: translate(0.2px, 0px) rotate(-0.05deg); } 45.4% { transform: translate(5.8px, -0.1px) rotate(-1.24deg); } 48.8% { transform: translate(9.4px, -0.2px) rotate(-2deg); } 52.3% { transform: translate(10.8px, -0.2px) rotate(-2.3deg); } 59.1% { transform: translate(8.4px, -0.1px) rotate(-1.78deg); } 65.9% { transform: translate(2.6px, 0px) rotate(-0.55deg); } 72.7% { transform: translate(-2.3px, 0px) rotate(0.5deg); } 79.5% { transform: translate(-4.2px, 0px) rotate(0.9deg); } 86.4% { transform: translate(-3.3px, 0px) rotate(0.69deg); } 93.2% { transform: translate(-1px, 0px) rotate(0.21deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+/* Hanging pieces on the bridge (the book on its nail) and the timeline (one cut-out per era on a red cord): same pendulum keyframes as .hang-1 to .hang-5. */
+.hbook { animation-name: hbook; animation-duration: 3.15s; animation-delay: 0.35s; }
+@keyframes hbook { 0% { transform: translate(15.7px, -900.4px) rotate(-3deg); } 7.8% { transform: translate(15.7px, -718.2px) rotate(-3deg); } 12.2% { transform: translate(15.7px, -459.4px) rotate(-3deg); } 15.3% { transform: translate(15.7px, -203.5px) rotate(-3deg); } 17.4% { transform: translate(15.7px, -0.4px) rotate(-3deg); } 19% { transform: translate(6.3px, 5.7px) rotate(-1.2deg); } 20.6% { transform: translate(-1.5px, 2.8px) rotate(0.28deg); } 22.2% { transform: translate(-7.3px, -1.4px) rotate(1.4deg); } 23.8% { transform: translate(-11.1px, -2.1px) rotate(2.13deg); } 25.3% { transform: translate(-12.9px, -0.6px) rotate(2.47deg); } 26.9% { transform: translate(-12.9px, 0.5px) rotate(2.46deg); } 30.1% { transform: translate(-8.1px, -0.2px) rotate(1.54deg); } 33.3% { transform: translate(0.8px, -0.1px) rotate(-0.16deg); } 36.5% { transform: translate(10.9px, -0.1px) rotate(-2.09deg); } 39.6% { transform: translate(19.8px, -0.7px) rotate(-3.79deg); } 42.8% { transform: translate(25.9px, -1.1px) rotate(-4.95deg); } 46% { transform: translate(28.4px, -1.3px) rotate(-5.43deg); } 49.2% { transform: translate(27.6px, -1.3px) rotate(-5.28deg); } 52.3% { transform: translate(24.4px, -1px) rotate(-4.67deg); } 55.5% { transform: translate(20.1px, -0.7px) rotate(-3.83deg); } 58.7% { transform: translate(15.7px, -0.4px) rotate(-3.01deg); } 61.9% { transform: translate(12.3px, -0.3px) rotate(-2.36deg); } 65.1% { transform: translate(10.4px, -0.2px) rotate(-1.99deg); } 68.2% { transform: translate(10.1px, -0.2px) rotate(-1.93deg); } 71.4% { transform: translate(11px, -0.2px) rotate(-2.11deg); } 74.6% { transform: translate(12.8px, -0.3px) rotate(-2.44deg); } 77.8% { transform: translate(14.7px, -0.4px) rotate(-2.82deg); } 80.9% { transform: translate(16.5px, -0.5px) rotate(-3.15deg); } 84.1% { transform: translate(17.7px, -0.5px) rotate(-3.38deg); } 87.3% { transform: translate(18.2px, -0.6px) rotate(-3.48deg); } 90.5% { transform: translate(18px, -0.5px) rotate(-3.45deg); } 93.6% { transform: translate(17.4px, -0.5px) rotate(-3.33deg); } 96.8% { transform: translate(16.6px, -0.5px) rotate(-3.17deg); } 100% { transform: translate(15.7px, -0.4px) rotate(-3deg); } }
+.tl1 { animation-name: tl1; animation-duration: 2.36s; animation-delay: 0.50s; }
+@keyframes tl1 { 0% { transform: translate(0px, -435px) rotate(0deg); } 7.3% { transform: translate(0px, -346.9px) rotate(0deg); } 11.3% { transform: translate(0px, -221.9px) rotate(0deg); } 14.2% { transform: translate(0px, -98.1px) rotate(0deg); } 16.1% { transform: translate(0px, 0px) rotate(0deg); } 18.7% { transform: translate(-3.9px, 6.1px) rotate(4.2deg); } 21.2% { transform: translate(-6.5px, 0.6px) rotate(7deg); } 23.8% { transform: translate(-7.6px, -2.9px) rotate(8.25deg); } 26.3% { transform: translate(-7.4px, -1.3px) rotate(8.04deg); } 28.8% { transform: translate(-6.2px, 0.5px) rotate(6.66deg); } 31.4% { transform: translate(-4.2px, 0.2px) rotate(4.54deg); } 33.9% { transform: translate(-2px, -0.3px) rotate(2.12deg); } 36.5% { transform: translate(0.2px, -0.2px) rotate(-0.18deg); } 39% { transform: translate(1.9px, 0px) rotate(-2.03deg); } 41.5% { transform: translate(3px, 0px) rotate(-3.25deg); } 44.1% { transform: translate(3.5px, -0.1px) rotate(-3.76deg); } 46.6% { transform: translate(3.3px, -0.1px) rotate(-3.61deg); } 49.2% { transform: translate(2.7px, -0.1px) rotate(-2.95deg); } 51.7% { transform: translate(1.8px, 0px) rotate(-1.97deg); } 54.3% { transform: translate(0.8px, 0px) rotate(-0.87deg); } 56.8% { transform: translate(-0.1px, 0px) rotate(0.16deg); } 59.3% { transform: translate(-0.9px, 0px) rotate(0.98deg); } 61.9% { transform: translate(-1.4px, 0px) rotate(1.5deg); } 64.4% { transform: translate(-1.6px, 0px) rotate(1.71deg); } 67% { transform: translate(-1.5px, 0px) rotate(1.62deg); } 69.5% { transform: translate(-1.2px, 0px) rotate(1.3deg); } 72% { transform: translate(-0.8px, 0px) rotate(0.85deg); } 74.6% { transform: translate(-0.3px, 0px) rotate(0.35deg); } 77.1% { transform: translate(0.1px, 0px) rotate(-0.11deg); } 79.7% { transform: translate(0.4px, 0px) rotate(-0.47deg); } 82.2% { transform: translate(0.6px, 0px) rotate(-0.69deg); } 84.8% { transform: translate(0.7px, 0px) rotate(-0.77deg); } 87.3% { transform: translate(0.7px, 0px) rotate(-0.72deg); } 89.8% { transform: translate(0.5px, 0px) rotate(-0.58deg); } 92.4% { transform: translate(0.3px, 0px) rotate(-0.37deg); } 94.9% { transform: translate(0.1px, 0px) rotate(-0.14deg); } 97.5% { transform: translate(-0.1px, 0px) rotate(0.06deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.tl2 { animation-name: tl2; animation-duration: 2.38s; animation-delay: 0.70s; }
+@keyframes tl2 { 0% { transform: translate(0px, -477px) rotate(0deg); } 7.5% { transform: translate(0px, -380.4px) rotate(0deg); } 11.7% { transform: translate(0px, -243.3px) rotate(0deg); } 14.8% { transform: translate(0px, -107.6px) rotate(0deg); } 16.8% { transform: translate(0px, 0px) rotate(0deg); } 19.3% { transform: translate(5.2px, 6.1px) rotate(-4.42deg); } 21.8% { transform: translate(8.8px, 0.4px) rotate(-7.41deg); } 24.3% { transform: translate(10.4px, -3.1px) rotate(-8.81deg); } 26.9% { transform: translate(10.3px, -1.5px) rotate(-8.71deg); } 29.4% { transform: translate(8.8px, 0.3px) rotate(-7.4deg); } 31.9% { transform: translate(6.2px, 0.1px) rotate(-5.27deg); } 34.4% { transform: translate(3.3px, -0.3px) rotate(-2.79deg); } 36.9% { transform: translate(0.4px, -0.2px) rotate(-0.36deg); } 39.5% { transform: translate(-2px, 0px) rotate(1.68deg); } 42% { transform: translate(-3.7px, 0px) rotate(3.11deg); } 44.5% { transform: translate(-4.6px, -0.2px) rotate(3.84deg); } 47% { transform: translate(-4.6px, -0.2px) rotate(3.9deg); } 49.6% { transform: translate(-4px, -0.1px) rotate(3.39deg); } 52.1% { transform: translate(-3px, 0px) rotate(2.5deg); } 54.6% { transform: translate(-1.7px, 0px) rotate(1.41deg); } 57.1% { transform: translate(-0.4px, 0px) rotate(0.32deg); } 59.6% { transform: translate(0.7px, 0px) rotate(-0.62deg); } 62.2% { transform: translate(1.5px, 0px) rotate(-1.3deg); } 64.7% { transform: translate(2px, 0px) rotate(-1.67deg); } 67.2% { transform: translate(2.1px, 0px) rotate(-1.74deg); } 69.7% { transform: translate(1.8px, 0px) rotate(-1.55deg); } 72.3% { transform: translate(1.4px, 0px) rotate(-1.18deg); } 74.8% { transform: translate(0.8px, 0px) rotate(-0.7deg); } 77.3% { transform: translate(0.3px, 0px) rotate(-0.22deg); } 79.8% { transform: translate(-0.3px, 0px) rotate(0.21deg); } 82.3% { transform: translate(-0.6px, 0px) rotate(0.53deg); } 84.9% { transform: translate(-0.9px, 0px) rotate(0.72deg); } 87.4% { transform: translate(-0.9px, 0px) rotate(0.77deg); } 89.9% { transform: translate(-0.8px, 0px) rotate(0.71deg); } 92.4% { transform: translate(-0.7px, 0px) rotate(0.55deg); } 95% { transform: translate(-0.4px, 0px) rotate(0.35deg); } 97.5% { transform: translate(-0.2px, 0px) rotate(0.13deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.tl3 { animation-name: tl3; animation-duration: 2.38s; animation-delay: 0.90s; }
+@keyframes tl3 { 0% { transform: translate(0px, -476px) rotate(0deg); } 7.5% { transform: translate(0px, -379.6px) rotate(0deg); } 11.7% { transform: translate(0px, -242.8px) rotate(0deg); } 14.7% { transform: translate(0px, -107.4px) rotate(0deg); } 16.7% { transform: translate(0px, 0px) rotate(0deg); } 19.3% { transform: translate(-1.5px, 3.1px) rotate(1.36deg); } 21.8% { transform: translate(-2.5px, 0.4px) rotate(2.28deg); } 24.3% { transform: translate(-3px, -1.2px) rotate(2.71deg); } 26.8% { transform: translate(-3px, -0.4px) rotate(2.68deg); } 29.4% { transform: translate(-2.5px, 0.4px) rotate(2.28deg); } 31.9% { transform: translate(-1.8px, 0.2px) rotate(1.62deg); } 34.4% { transform: translate(-1px, -0.1px) rotate(0.86deg); } 36.9% { transform: translate(-0.1px, -0.1px) rotate(0.11deg); } 39.5% { transform: translate(0.6px, 0px) rotate(-0.52deg); } 42% { transform: translate(1.1px, 0px) rotate(-0.96deg); } 44.5% { transform: translate(1.3px, 0px) rotate(-1.18deg); } 47% { transform: translate(1.3px, 0px) rotate(-1.2deg); } 49.5% { transform: translate(1.2px, 0px) rotate(-1.04deg); } 52.1% { transform: translate(0.9px, 0px) rotate(-0.77deg); } 54.6% { transform: translate(0.5px, 0px) rotate(-0.43deg); } 57.1% { transform: translate(0.1px, 0px) rotate(-0.1deg); } 59.6% { transform: translate(-0.2px, 0px) rotate(0.19deg); } 62.2% { transform: translate(-0.4px, 0px) rotate(0.4deg); } 64.7% { transform: translate(-0.6px, 0px) rotate(0.51deg); } 67.2% { transform: translate(-0.6px, 0px) rotate(0.53deg); } 69.7% { transform: translate(-0.5px, 0px) rotate(0.48deg); } 72.2% { transform: translate(-0.4px, 0px) rotate(0.36deg); } 74.8% { transform: translate(-0.2px, 0px) rotate(0.22deg); } 77.3% { transform: translate(-0.1px, 0px) rotate(0.07deg); } 79.8% { transform: translate(0.1px, 0px) rotate(-0.07deg); } 82.3% { transform: translate(0.2px, 0px) rotate(-0.16deg); } 84.9% { transform: translate(0.2px, 0px) rotate(-0.22deg); } 87.4% { transform: translate(0.3px, 0px) rotate(-0.24deg); } 89.9% { transform: translate(0.2px, 0px) rotate(-0.22deg); } 92.4% { transform: translate(0.2px, 0px) rotate(-0.17deg); } 95% { transform: translate(0.1px, 0px) rotate(-0.11deg); } 97.5% { transform: translate(0px, 0px) rotate(-0.04deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.tl4 { animation-name: tl4; animation-duration: 2.37s; animation-delay: 1.10s; }
+@keyframes tl4 { 0% { transform: translate(0px, -468px) rotate(0deg); } 7.5% { transform: translate(0px, -373.2px) rotate(0deg); } 11.6% { transform: translate(0px, -238.7px) rotate(0deg); } 14.6% { transform: translate(0px, -105.6px) rotate(0deg); } 16.6% { transform: translate(0px, 0px) rotate(0deg); } 19.2% { transform: translate(4.3px, 6.1px) rotate(-4.2deg); } 21.7% { transform: translate(7.2px, 0.5px) rotate(-7deg); } 24.2% { transform: translate(8.5px, -3px) rotate(-8.25deg); } 26.7% { transform: translate(8.3px, -1.3px) rotate(-8.04deg); } 29.3% { transform: translate(6.8px, 0.4px) rotate(-6.66deg); } 31.8% { transform: translate(4.7px, 0.2px) rotate(-4.54deg); } 34.3% { transform: translate(2.2px, -0.3px) rotate(-2.12deg); } 36.8% { transform: translate(-0.2px, -0.2px) rotate(0.18deg); } 39.4% { transform: translate(-2.1px, 0px) rotate(2.03deg); } 41.9% { transform: translate(-3.3px, 0px) rotate(3.25deg); } 44.4% { transform: translate(-3.9px, -0.1px) rotate(3.76deg); } 46.9% { transform: translate(-3.7px, -0.2px) rotate(3.61deg); } 49.5% { transform: translate(-3px, -0.1px) rotate(2.95deg); } 52% { transform: translate(-2px, 0px) rotate(1.97deg); } 54.5% { transform: translate(-0.9px, 0px) rotate(0.87deg); } 57.1% { transform: translate(0.2px, 0px) rotate(-0.16deg); } 59.6% { transform: translate(1px, 0px) rotate(-0.98deg); } 62.1% { transform: translate(1.5px, 0px) rotate(-1.5deg); } 64.6% { transform: translate(1.8px, 0px) rotate(-1.71deg); } 67.2% { transform: translate(1.7px, 0px) rotate(-1.62deg); } 69.7% { transform: translate(1.3px, 0px) rotate(-1.3deg); } 72.2% { transform: translate(0.9px, 0px) rotate(-0.85deg); } 74.7% { transform: translate(0.4px, 0px) rotate(-0.35deg); } 77.3% { transform: translate(-0.1px, 0px) rotate(0.11deg); } 79.8% { transform: translate(-0.5px, 0px) rotate(0.47deg); } 82.3% { transform: translate(-0.7px, 0px) rotate(0.69deg); } 84.8% { transform: translate(-0.8px, 0px) rotate(0.77deg); } 87.4% { transform: translate(-0.7px, 0px) rotate(0.72deg); } 89.9% { transform: translate(-0.6px, 0px) rotate(0.58deg); } 92.4% { transform: translate(-0.4px, 0px) rotate(0.37deg); } 94.9% { transform: translate(-0.1px, 0px) rotate(0.14deg); } 97.5% { transform: translate(0.1px, 0px) rotate(-0.06deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.tl5 { animation-name: tl5; animation-duration: 2.38s; animation-delay: 1.30s; }
+@keyframes tl5 { 0% { transform: translate(0px, -474px) rotate(0deg); } 7.5% { transform: translate(0px, -378px) rotate(0deg); } 11.7% { transform: translate(0px, -241.7px) rotate(0deg); } 14.7% { transform: translate(0px, -106.9px) rotate(0deg); } 16.7% { transform: translate(0px, 0px) rotate(0deg); } 19.2% { transform: translate(-4.6px, 6.1px) rotate(4.08deg); } 21.8% { transform: translate(-7.6px, 0.5px) rotate(6.84deg); } 24.3% { transform: translate(-9.1px, -3px) rotate(8.13deg); } 26.8% { transform: translate(-9px, -1.4px) rotate(8.04deg); } 29.3% { transform: translate(-7.6px, 0.4px) rotate(6.83deg); } 31.9% { transform: translate(-5.4px, 0.2px) rotate(4.87deg); } 34.4% { transform: translate(-2.9px, -0.3px) rotate(2.57deg); } 36.9% { transform: translate(-0.4px, -0.2px) rotate(0.33deg); } 39.4% { transform: translate(1.7px, 0px) rotate(-1.55deg); } 42% { transform: translate(3.2px, 0px) rotate(-2.87deg); } 44.5% { transform: translate(4px, -0.1px) rotate(-3.55deg); } 47% { transform: translate(4px, -0.2px) rotate(-3.6deg); } 49.5% { transform: translate(3.5px, -0.1px) rotate(-3.13deg); } 52.1% { transform: translate(2.6px, 0px) rotate(-2.31deg); } 54.6% { transform: translate(1.5px, 0px) rotate(-1.3deg); } 57.1% { transform: translate(0.3px, 0px) rotate(-0.3deg); } 59.6% { transform: translate(-0.6px, 0px) rotate(0.57deg); } 62.1% { transform: translate(-1.3px, 0px) rotate(1.2deg); } 64.7% { transform: translate(-1.7px, 0px) rotate(1.54deg); } 67.2% { transform: translate(-1.8px, 0px) rotate(1.6deg); } 69.7% { transform: translate(-1.6px, 0px) rotate(1.43deg); } 72.2% { transform: translate(-1.2px, 0px) rotate(1.09deg); } 74.8% { transform: translate(-0.7px, 0px) rotate(0.65deg); } 77.3% { transform: translate(-0.2px, 0px) rotate(0.2deg); } 79.8% { transform: translate(0.2px, 0px) rotate(-0.2deg); } 82.3% { transform: translate(0.6px, 0px) rotate(-0.49deg); } 84.9% { transform: translate(0.7px, 0px) rotate(-0.67deg); } 87.4% { transform: translate(0.8px, 0px) rotate(-0.71deg); } 89.9% { transform: translate(0.7px, 0px) rotate(-0.65deg); } 92.4% { transform: translate(0.6px, 0px) rotate(-0.51deg); } 95% { transform: translate(0.4px, 0px) rotate(-0.32deg); } 97.5% { transform: translate(0.1px, 0px) rotate(-0.12deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }
+.tl6 { animation-name: tl6; animation-duration: 2.37s; animation-delay: 1.50s; }
+@keyframes tl6 { 0% { transform: translate(0px, -457px) rotate(0deg); } 7.4% { transform: translate(0px, -364.5px) rotate(0deg); } 11.5% { transform: translate(0px, -233.1px) rotate(0deg); } 14.5% { transform: translate(0px, -103.1px) rotate(0deg); } 16.5% { transform: translate(0px, 0px) rotate(0deg); } 19% { transform: translate(3.7px, 6.1px) rotate(-3.5deg); } 21.5% { transform: translate(6.1px, 0.6px) rotate(-5.84deg); } 24.1% { transform: translate(7.2px, -2.8px) rotate(-6.88deg); } 26.6% { transform: translate(7px, -1.1px) rotate(-6.7deg); } 29.1% { transform: translate(5.8px, 0.5px) rotate(-5.55deg); } 31.7% { transform: translate(4px, 0.3px) rotate(-3.78deg); } 34.2% { transform: translate(1.8px, -0.3px) rotate(-1.77deg); } 36.7% { transform: translate(-0.2px, -0.2px) rotate(0.15deg); } 39.2% { transform: translate(-1.8px, 0px) rotate(1.7deg); } 41.8% { transform: translate(-2.8px, 0px) rotate(2.71deg); } 44.3% { transform: translate(-3.3px, -0.1px) rotate(3.13deg); } 46.8% { transform: translate(-3.1px, -0.1px) rotate(3.01deg); } 49.4% { transform: translate(-2.6px, -0.1px) rotate(2.46deg); } 51.9% { transform: translate(-1.7px, 0px) rotate(1.64deg); } 54.4% { transform: translate(-0.8px, 0px) rotate(0.72deg); } 57% { transform: translate(0.1px, 0px) rotate(-0.13deg); } 59.5% { transform: translate(0.9px, 0px) rotate(-0.82deg); } 62% { transform: translate(1.3px, 0px) rotate(-1.25deg); } 64.6% { transform: translate(1.5px, 0px) rotate(-1.42deg); } 67.1% { transform: translate(1.4px, 0px) rotate(-1.35deg); } 69.6% { transform: translate(1.1px, 0px) rotate(-1.09deg); } 72.2% { transform: translate(0.7px, 0px) rotate(-0.71deg); } 74.7% { transform: translate(0.3px, 0px) rotate(-0.29deg); } 77.2% { transform: translate(-0.1px, 0px) rotate(0.09deg); } 79.7% { transform: translate(-0.4px, 0px) rotate(0.39deg); } 82.3% { transform: translate(-0.6px, 0px) rotate(0.58deg); } 84.8% { transform: translate(-0.7px, 0px) rotate(0.65deg); } 87.3% { transform: translate(-0.6px, 0px) rotate(0.6deg); } 89.9% { transform: translate(-0.5px, 0px) rotate(0.48deg); } 92.4% { transform: translate(-0.3px, 0px) rotate(0.31deg); } 94.9% { transform: translate(-0.1px, 0px) rotate(0.12deg); } 97.5% { transform: translate(0.1px, 0px) rotate(-0.05deg); } 100% { transform: translate(0px, 0px) rotate(0deg); } }

@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Shadow Puppet Stage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;500;700&family=Ma+Shan+Zheng&display=swap">
+<style>
+/* Layout: one-screen theatre. Name and controls on top, the lamp-lit screen with its backstage rods filling the rest, a hint line below. Single dark look on purpose: it is a stage. */
+:root{
+  --ink:#1C1A18; --ink-2:#27211d; --paper:#F2EADB; --paper-dim:#b8ab95;
+  --cinnabar:#A23A2A; --cinnabar-lt:#D9674F; --gold:#C9A866;
+  --f-display:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --f-body:'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-brush:'Ma Shan Zheng', 'KaiTi', 'STKaiti', serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-body);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;gap:6px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:10px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand .cn{font-family:var(--f-brush);font-size:46px;line-height:1;color:var(--cinnabar-lt)}
+.brand h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:32px;line-height:1.05;text-wrap:balance}
+.brand p{margin:3px 0 0;font-size:15px;color:var(--paper-dim)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px/1 var(--f-body);color:var(--paper);background:transparent;border:1px solid rgba(201,168,102,.55);border-radius:999px;padding:9px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+button:hover{background:rgba(201,168,102,.14)}
+button.primary{background:var(--cinnabar);border-color:var(--cinnabar-lt)}
+button.primary:hover{background:#b8432f}
+button[aria-pressed="true"]{background:rgba(201,168,102,.28);border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+kbd{font:700 11px/1 var(--f-body);color:var(--gold);border:1px solid rgba(201,168,102,.5);border-radius:4px;padding:3px 5px}
+.dist{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--paper-dim);border:1px solid rgba(201,168,102,.3);border-radius:999px;padding:5px 12px}
+.dist input{accent-color:var(--cinnabar-lt);width:110px}
+#stage{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hint{margin:0;font-size:15px;color:var(--paper-dim);text-align:center;text-wrap:balance}
+.card{position:absolute;transform:translateX(-50%);box-sizing:border-box;background:rgba(28,26,24,.9);border:1px solid rgba(201,168,102,.45);border-radius:12px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.card-n{margin:0;font:700 13px/1 var(--f-body);letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.card-t{margin:0;font-size:clamp(16px,1.15vw,21px);line-height:1.4;color:var(--paper);text-wrap:pretty}
+.card-b{display:flex;flex-wrap:wrap;gap:8px}
+.still .top,.still .hint,.still .card{display:none}
+.still{padding:0}
+@media (max-width:760px){ .brand .cn{font-size:34px} .brand h1{font-size:24px} .brand p,kbd{display:none} button{padding:8px 11px;font-size:14px} .dist input{width:80px} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<header class="top">
+  <div class="brand">
+    <span class="cn" lang="zh">皮影戏</span>
+    <div><h1>Shadow puppet stage</h1><p>The Monkey King as a leather shadow puppet: 11 pieces, 10 joints, 3 rods.</p></div>
+  </div>
+  <div class="tools">
+    <button id="bTour" class="primary">How it works</button>
+    <button id="bWalk" aria-pressed="false">Walk <kbd>W</kbd></button>
+    <button id="bTurn">Turn around <kbd>F</kbd></button>
+    <button id="bBow">Bow <kbd>B</kbd></button>
+    <button id="bDrop">Let the arms hang <kbd>D</kbd></button>
+    <button id="bJoints" aria-pressed="false">Show how he's built <kbd>J</kbd></button>
+    <label class="dist" for="dist">Screen <input id="dist" type="range" min="0" max="100" value="0" aria-label="Distance from the screen"> Lamp</label>
+    <button id="bReset">Reset</button>
+    <button id="bFull">Full screen</button>
+  </div>
+</header>
+<main id="stage">
+  <canvas id="cv" aria-label="A shadow puppet of the Monkey King on a lamp-lit screen. Drag the rods or the puppet to move him."></canvas>
+  <div id="card" class="card" aria-live="polite">
+    <p id="cardN" class="card-n">New here?</p>
+    <p id="cardT" class="card-t">Never seen a shadow puppet show? A one-minute tour shows how it works, then he's yours to play with.</p>
+    <div class="card-b" id="cardB"></div>
+  </div>
+</main>
+<p class="hint">Drag a rod below the screen, or grab the puppet itself. Scroll to lean. Double-click a hand to let that arm hang. On a touch screen, two fingers work two rods.</p>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stageEl = $('stage');
+const layer = document.createElement('canvas'), lx = layer.getContext('2d');
+const STILL = new URLSearchParams(location.search).has('still');
+if (STILL) document.body.classList.add('still');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* world: 1600 x 920. The lit screen, its bottom edge (the ground), and the backstage strip with the rods. */
+const WW = 1600, WH = 920;
+const SCR = { x: 64, y: 28, w: 1472, h: 722 };
+const GROUND = SCR.y + SCR.h, BEAM = 22, GRIP_Y = 852;
+const LAMP = { x: 800, y: 390 };
+const DEG = Math.PI / 180, STEP = 1 / 120, GRAV = 6760, DAMP = 0.992;
+const C = { line:'#2b170c', red:'#c23a26', gold:'#e3ad35', goldDk:'#a8741a', orange:'#e08b22', fur:'#d9993f', boot:'#2d3561', purple:'#6b3f91', hair:'#3b2414', staff:'#7a2614', indigo:'#3d4c94', stone:'#6f8a66', plume:'#a06c26', barb:'#c8963e', leaf:'#4f7d43', peach:'#e0685a' };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const hyp = Math.hypot;
+const pt = (x, y) => ({ x, y, px: x, py: y });
+const sync = p => { p.px = p.x; p.py = p.y; };
+
+/* the figure, in its own units (neck = 0,0; facing right; y down) */
+const K = 1.3;   // size of the figure on the screen: drawing units -> world
+const WAIST_J = { x: -1, y: 92 }, LW = 66 * K, LEG_L = 160 * K, LU = 56 * K, LF = 52 * K, LH = 16 * K, REACH = LU + LF + LH;
+const MAIN_ATTACH = { x: -4, y: 6 };
+const STAND_Y = GROUND - (12 + 160 + 30 + WAIST_J.y) * K, START_X = 480;
+
+const S = {};
+const arms = [
+  { id:'front', sh:{x:18,y:18},  E:pt(0,0), W:pt(0,0), H:pt(0,0), held:false, auto:false, free:false, pose:{x:92,y:70},  tgt:{x:0,y:0}, sw:{x:0,y:0} },
+  { id:'back',  sh:{x:-16,y:18}, E:pt(0,0), W:pt(0,0), H:pt(0,0), held:false, auto:false, free:false, pose:{x:-34,y:84}, tgt:{x:0,y:0}, sw:{x:0,y:0} }
+];
+const legs = [ { hip:{x:9,y:30}, A:pt(0,0), th:0, hw:{x:0,y:0} }, { hip:{x:-9,y:30}, A:pt(0,0), th:0, hw:{x:0,y:0} } ];
+const waistB = pt(0, 0);
+const plumes = [ { root:{x:-6,y:-110}, a0:-100, step:-11, n:11, seg:15 * K, p:[] }, { root:{x:6,y:-111}, a0:-80, step:-12.5, n:10, seg:15 * K, p:[] } ];
+const rods = [ { id:'main', off:-120, gx:0 }, { id:'front', off:40, gx:0 }, { id:'back', off:10, gx:0 } ];
+let staffOff = 0, staffSeg = null, hover = null;
+const grabs = new Map();
+let view = { s: 0, ox: 0, oy: 0, dpr: 1 };
+
+function rot(x, y, th) { const c = Math.cos(th), s = Math.sin(th); return { x: x * c - y * s, y: x * s + y * c }; }
+function toWorld(l) { const r = rot(l.x * S.fs * K, l.y * K, S.aw); return { x: S.N.x + r.x, y: S.N.y + r.y }; }
+function toLocal(w) { const r = rot(w.x - S.N.x, w.y - S.N.y, -S.aw); const f = Math.abs(S.fs) < 0.1 ? (S.fs < 0 ? -0.1 : 0.1) : S.fs; return { x: r.x / f / K, y: r.y / K }; }
+function headToWorld(l) { return toWorld(rot(l.x, l.y, S.hA)); }
+function wToWorld(l) { const r = rot(l.x * S.fs * K, l.y * K, S.tw); return { x: S.J.x + r.x, y: S.J.y + r.y }; }
+function plumeDir(pl, i) { const a = (pl.a0 + pl.step * (i - 1)) * DEG + S.hA; return rot(Math.cos(a) * S.fs, Math.sin(a), S.aw); }
+const sa = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) - Math.PI / 2;
+const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+function integrate(p, g, damp, dt) { const vx = (p.x - p.px) * damp, vy = (p.y - p.py) * damp; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + g * dt * dt; }
+function constrain(a, b, len, wa, wb) { const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || 1e-6, k = (d - len) / d; a.x += dx * k * wa; a.y += dy * k * wa; b.x -= dx * k * wb; b.y -= dy * k * wb; }
+function limitAngle(o, p, ref, max, len) { const th = sa(o, p), d = wrap(th - ref); if (Math.abs(d) <= max) return; const t = rot(0, len, ref + Math.sign(d) * max); p.x = o.x + t.x; p.y = o.y + t.y; }
+function clampReach(s, t, max) { const dx = t.x - s.x, dy = t.y - s.y, d = hyp(dx, dy); return d > max ? { x: s.x + dx * max / d, y: s.y + dy * max / d } : { x: t.x, y: t.y }; }
+function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1; const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / L, 0, 1); return hyp(p.x - a.x - dx * t, p.y - a.y - dy * t); }
+const dsNow = () => 1 + 0.32 * S.depth;
+const disp = p => { const d = dsNow(); return { x: LAMP.x + (p.x - LAMP.x) * d, y: LAMP.y + (p.y - LAMP.y) * d }; };
+function rodAttach(r) { return r.id === 'main' ? toWorld(MAIN_ATTACH) : (r.id === 'front' ? arms[0].H : arms[1].H); }
+const armById = id => id === 'front' ? arms[0] : arms[1];
+
+/* ---------- motion ---------- */
+function updateBody(dt) {
+  let aBow = 0;
+  if (S.bow) { S.bow.t += dt; const u = S.bow.t / 1.7; if (u >= 1) S.bow = null; else aBow = 0.85 * Math.pow(Math.sin(Math.PI * u), 2); }
+  if (dt > 0) {
+    S.a += (S.aT - S.a) * Math.min(1, dt * 8);
+    const k = Math.min(1, dt * 22); S.P.x += (S.Pt.x - S.P.x) * k; S.P.y += (S.Pt.y - S.P.y) * k;
+    const vx = (S.P.x - S.prev.x) / dt, vy = (S.P.y - S.prev.y) / dt; S.prev = { x: S.P.x, y: S.P.y };
+    S.vxs += (vx - S.vxs) * Math.min(1, dt * 6);
+    const ay = (vy - S.vyPrev) / dt; S.vyPrev = vy;
+    S.hAv += (-150 * S.hA - 10 * S.hAv - clamp(ay, -9000, 9000) * 0.0035) * dt;
+    S.hA = clamp(S.hA + S.hAv * dt, -0.22, 0.22);
+  }
+  S.lean = clamp(S.vxs * 0.0004, -0.32, 0.32);
+  S.aw = clamp((S.a + aBow) * S.fs + S.lean, -1.2, 1.2);
+  const wj = { x: WAIST_J.x * S.fs * K, y: WAIST_J.y * K }, r = rot(wj.x, wj.y, S.aw);
+  S.N = { x: S.P.x + wj.x - r.x, y: S.P.y + wj.y - r.y };   // lean pivots at the waist
+  S.J = toWorld(WAIST_J);
+}
+
+function step(dt) {
+  S.t += dt;
+  if (S.flip) {
+    S.flip.t += dt; const u = Math.min(1, S.flip.t / 0.42);
+    let f = S.flip.from * Math.cos(Math.PI * u);
+    if (Math.abs(f) < 0.04) f = (u < 0.5 ? S.flip.from : -S.flip.from) * 0.04;
+    S.fs = f; if (u >= 1) { S.fs = S.face; S.flip = null; }
+  }
+  if (S.walk && !S.mainHeld) {
+    const w = S.walk; w.t += dt; w.ph = w.t * 4.6;
+    S.Pt.x += w.dir * 140 * dt; S.Pt.y = w.y0 + 4 - 9 * Math.cos(2 * w.ph);
+    if ((w.dir > 0 && S.Pt.x > SCR.x + SCR.w - 180) || (w.dir < 0 && S.Pt.x < SCR.x + 180)) turn();
+  }
+  if (tour.on) tourDrive(dt);
+  S.depth += (S.depthT - S.depth) * Math.min(1, dt * 6);
+  S.Pt.x = clamp(S.Pt.x, SCR.x + 70, SCR.x + SCR.w - 70);
+  S.Pt.y = clamp(S.Pt.y, SCR.y + 150 * K, GROUND - 175 * K);
+  updateBody(dt);
+
+  // lower body hangs from the waist joint
+  const J = S.J; integrate(waistB, GRAV, DAMP, dt);
+  const ax = -Math.sin(S.aw), ay = Math.cos(S.aw);
+  waistB.x += (J.x + ax * LW - waistB.x) * 0.05; waistB.y += (J.y + ay * LW - waistB.y) * 0.05;
+  constrain(J, waistB, LW, 0, 1); limitAngle(J, waistB, S.aw, 0.9, LW);
+  S.tw = sa(J, waistB);
+
+  // legs swing from the hips and rest on the bottom edge of the screen
+  legs.forEach((L, i) => {
+    const h = wToWorld(L.hip); L.hw = h; integrate(L.A, GRAV, DAMP, dt);
+    if (S.walk) { const g = 0.42 * Math.sin(S.walk.ph || 0) * (i ? -1 : 1), t = rot(0, LEG_L, S.tw + g); L.A.x += (h.x + t.x - L.A.x) * 0.08; L.A.y += (h.y + t.y - L.A.y) * 0.08; }
+    let ground = false;
+    for (let k = 0; k < 3; k++) { constrain(h, L.A, LEG_L, 0, 1); limitAngle(h, L.A, S.tw, 1.9, LEG_L); if (L.A.y > GROUND - 12 * K) { L.A.y = GROUND - 12 * K; ground = true; } }
+    if (ground) L.A.px = L.A.x - (L.A.x - L.A.px) * 0.55;
+    L.th = sa(h, L.A);
+  });
+
+  // arms: shoulder, elbow, wrist, hand. A held rod pins the hand; a released rod keeps its pose; a dropped arm hangs.
+  for (const A of arms) {
+    const s = toWorld(A.sh); A.sw = s;
+    integrate(A.E, GRAV, DAMP, dt); integrate(A.W, GRAV, DAMP, dt);
+    const pinned = A.held || A.auto;
+    if (pinned) { const t = clampReach(s, A.tgt, REACH * 0.985); A.H.x = t.x; A.H.y = t.y; sync(A.H); }
+    else if (A.free) integrate(A.H, GRAV, DAMP, dt);
+    else { integrate(A.H, 0, 0.9, dt); const t = clampReach(s, toWorld(A.pose), REACH * 0.97); A.H.x += (t.x - A.H.x) * 0.16; A.H.y += (t.y - A.H.y) * 0.16; }
+    for (let k = 0; k < 8; k++) {
+      constrain(s, A.E, LU, 0, 1); constrain(A.E, A.W, LF, 0.5, 0.5);
+      if (pinned) constrain(A.H, A.W, LH, 0, 1); else constrain(A.W, A.H, LH, 0.5, 0.5);
+    }
+  }
+
+  // pheasant plumes on the crown: springy chains
+  for (const pl of plumes) {
+    const p = pl.p, r = headToWorld(pl.root); p[0].x = r.x; p[0].y = r.y; sync(p[0]);
+    for (let i = 1; i < p.length; i++) { integrate(p[i], 650, 0.985, dt); if (!reduce && !STILL) p[i].x += Math.sin(S.t * 1.3 + i * 0.5) * 0.012 * i; }
+    for (let k = 0; k < 3; k++) for (let i = 1; i < p.length; i++) {
+      const d = plumeDir(pl, i), tx = p[i - 1].x + d.x * pl.seg, ty = p[i - 1].y + d.y * pl.seg;
+      p[i].x += (tx - p[i].x) * 0.22; p[i].y += (ty - p[i].y) * 0.22; constrain(p[i - 1], p[i], pl.seg, 0, 1);
+    }
+  }
+
+  // rods: the hand end trails a little behind the puppet
+  for (const r of rods) { const a = disp(rodAttach(r)); r.gx += (a.x + r.off * S.fs - r.gx) * Math.min(1, dt * 5); }
+}
+
+function place() {
+  updateBody(0);
+  waistB.x = S.J.x; waistB.y = S.J.y + LW; sync(waistB); S.tw = 0;
+  for (const L of legs) { const h = wToWorld(L.hip); L.hw = h; L.A.x = h.x; L.A.y = h.y + LEG_L; sync(L.A); }
+  for (const A of arms) {
+    const s = toWorld(A.sh), h = toWorld(A.pose); A.sw = s;
+    A.E.x = s.x + 4; A.E.y = s.y + LU; A.W.x = (A.E.x + h.x) / 2; A.W.y = (A.E.y + h.y) / 2 + 10; A.H.x = h.x; A.H.y = h.y;
+    sync(A.E); sync(A.W); sync(A.H);
+  }
+  for (const pl of plumes) {
+    pl.p = []; let q = headToWorld(pl.root); pl.p.push(pt(q.x, q.y));
+    for (let i = 1; i < pl.n; i++) { const d = plumeDir(pl, i); q = { x: q.x + d.x * pl.seg, y: q.y + d.y * pl.seg }; pl.p.push(pt(q.x, q.y)); }
+  }
+  for (const r of rods) r.gx = disp(rodAttach(r)).x + r.off * S.fs;
+}
+
+function reset() {
+  const X = STILL ? 700 : START_X;
+  Object.assign(S, { P:{x:X,y:STAND_Y}, Pt:{x:X,y:STAND_Y}, prev:{x:X,y:STAND_Y}, vxs:0, vyPrev:0, a:0, aT:0, aw:0, lean:0,
+    fs:1, face:1, flip:null, hA:0, hAv:0, bow:null, walk:null, depth:0, depthT:0, mainHeld:false, t:0, tw:0, N:{x:X,y:STAND_Y}, J:{x:X,y:STAND_Y} });
+  arms[0].pose = { x: 92, y: 70 }; arms[1].pose = { x: -34, y: 84 };
+  for (const A of arms) { A.held = false; A.auto = false; A.free = false; }
+  grabs.clear();
+  place();
+  for (let i = 0; i < 360; i++) step(STEP);
+  const A = arms[0]; staffOff = -Math.atan2(A.H.y - A.W.y, A.H.x - A.W.x);   // staff stands upright at rest
+  if (STILL) { arms[0].pose = { x: 74, y: -6 }; S.aT = 0.1; for (let i = 0; i < 600; i++) step(STEP); }
+  syncUI();
+}
+
+function turn() { if (S.flip) return; S.flip = { t: 0, from: S.face }; S.face = -S.face; if (S.walk) S.walk.dir = S.face; }
+function bow() { if (!S.bow) S.bow = { t: 0 }; }
+function setWalk(on) { S.walk = on ? { t: 0, dir: S.face, y0: STAND_Y, ph: 0 } : null; syncUI(); }
+function dropArms() { for (const A of arms) if (!A.held) { A.free = true; A.auto = false; } }
+function setJoints(on) { S.joints = on; syncUI(); }
+
+/* ---------- the leather pieces, drawn once into sprites ---------- */
+const P2 = fn => { const p = new Path2D(); fn(p); return p; };
+function fillA(g, p, col, a = 0.9) { g.globalAlpha = a; g.fillStyle = col; g.fill(p); g.globalAlpha = 1; }
+function stroke(g, p, w = 2.6, col = C.line) { g.lineWidth = w; g.strokeStyle = col; g.stroke(p); }
+function cut(g, fn, a = 1) { g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = a; g.fillStyle = '#000'; g.beginPath(); fn(g); g.fill(); g.restore(); }
+function circ(g, x, y, r) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); }
+function scales(g, clip, x0, x1, y0, rows, dx, dy, r, col) {
+  g.save(); g.clip(clip); g.lineWidth = 1.5; g.strokeStyle = col;
+  for (let i = 0; i < rows; i++) { const y = y0 + i * dy; for (let x = x0 + (i % 2 ? dx / 2 : 0); x <= x1; x += dx) { g.beginPath(); g.arc(x, y, r, 0.12 * Math.PI, 0.88 * Math.PI); g.stroke(); } }
+  g.restore();
+}
+
+function drawHead(g) {
+  const hair = P2(p => { p.moveTo(-24,-74); for (const [x,y] of [[-34,-66],[-30,-60],[-38,-52],[-31,-46],[-37,-36],[-29,-31],[-33,-20],[-24,-17],[-25,-7],[-14,-6],[-8,-2],[-6,-40]]) p.lineTo(x,y); p.closePath(); });
+  fillA(g, hair, C.hair, 0.9); stroke(g, hair, 2);
+  const head = P2(p => { p.moveTo(-9,-2); p.lineTo(10,-2); p.quadraticCurveTo(16,-10,22,-18); p.quadraticCurveTo(32,-20,35,-27); p.lineTo(30,-30); p.quadraticCurveTo(40,-31,42,-37); p.quadraticCurveTo(44,-42,40,-45); p.quadraticCurveTo(33,-48,33,-55); p.quadraticCurveTo(38,-60,36,-65); p.quadraticCurveTo(32,-72,26,-75); p.lineTo(-24,-74); p.quadraticCurveTo(-30,-50,-20,-20); p.quadraticCurveTo(-13,-6,-9,-2); p.closePath(); });
+  fillA(g, head, C.fur, 0.9);
+  const paint = P2(p => { p.moveTo(9,-62); p.quadraticCurveTo(22,-71,34,-64); p.quadraticCurveTo(39,-54,40,-45); p.quadraticCurveTo(31,-37,19,-35); p.quadraticCurveTo(5,-42,9,-62); p.closePath(); });
+  g.save(); g.clip(head); fillA(g, paint, C.red, 0.92); g.restore();
+  cut(g, g => { g.moveTo(25,-39); g.quadraticCurveTo(34,-42,41,-38); g.quadraticCurveTo(40,-31,35,-27); g.quadraticCurveTo(28,-22,22,-25); g.quadraticCurveTo(20,-33,25,-39); g.closePath(); }, 0.55);
+  cut(g, g => { g.ellipse(24,-52,7.8,5.4,-0.18,0,Math.PI*2); });
+  g.fillStyle = C.gold; g.beginPath(); g.arc(26,-52.2,3.9,0,Math.PI*2); g.fill();
+  g.fillStyle = C.line; g.beginPath(); g.arc(26.6,-52.3,2,0,Math.PI*2); g.fill();
+  g.lineWidth = 1.8; g.strokeStyle = C.line; g.beginPath(); g.ellipse(24,-52,7.8,5.4,-0.18,0,Math.PI*2); g.stroke();
+  g.lineWidth = 3.2; g.beginPath(); g.moveTo(11,-59); g.quadraticCurveTo(22,-66,35,-63); g.stroke();
+  g.lineWidth = 1.4; g.strokeStyle = C.goldDk; g.beginPath(); g.moveTo(12,-46); g.quadraticCurveTo(20,-40,30,-42); g.stroke();
+  g.fillStyle = C.line; g.beginPath(); g.arc(40,-40.5,1.6,0,Math.PI*2); g.fill();
+  g.lineWidth = 1.8; g.strokeStyle = C.line; g.beginPath(); g.moveTo(30,-30); g.lineTo(21,-28.5); g.stroke();
+  const tuft = P2(p => { p.moveTo(6,-38); for (const [x,y] of [[-1,-33],[5,-30],[-1,-24],[6,-21],[1,-14],[10,-12]]) p.lineTo(x,y); p.quadraticCurveTo(14,-24,6,-38); p.closePath(); });
+  fillA(g, tuft, C.goldDk, 0.9);
+  stroke(g, head, 2.6);
+  const ear = P2(p => { p.moveTo(-7,-53); p.quadraticCurveTo(-23,-54,-23,-43); p.quadraticCurveTo(-23,-32,-8,-33); p.quadraticCurveTo(-14,-43,-7,-53); p.closePath(); });
+  fillA(g, ear, C.fur, 0.95); stroke(g, ear, 2);
+  g.lineWidth = 1.5; g.strokeStyle = C.line; g.beginPath(); g.moveTo(-11,-48); g.quadraticCurveTo(-19,-43,-12,-37); g.stroke();
+  // phoenix-wing crown with pompoms
+  const wing = P2(p => { p.moveTo(-18,-88); p.quadraticCurveTo(-46,-92,-58,-120); p.quadraticCurveTo(-46,-108,-34,-104); p.quadraticCurveTo(-48,-116,-48,-132); p.quadraticCurveTo(-34,-112,-16,-100); p.closePath(); });
+  fillA(g, wing, C.gold, 0.92); stroke(g, wing, 2);
+  cut(g, g => { circ(g,-40,-108,2.2); circ(g,-30,-100,2); });
+  const wing2 = P2(p => { p.moveTo(20,-90); p.quadraticCurveTo(36,-92,44,-110); p.quadraticCurveTo(38,-100,30,-98); p.quadraticCurveTo(28,-94,20,-90); p.closePath(); });
+  fillA(g, wing2, C.gold, 0.92); stroke(g, wing2, 1.8);
+  const dome = P2(p => { p.moveTo(-22,-78); p.quadraticCurveTo(-21,-107,2,-109); p.quadraticCurveTo(25,-107,26,-81); p.closePath(); });
+  fillA(g, dome, C.purple, 0.9);
+  cut(g, g => { for (const [x,y] of [[-10,-92],[2,-96],[14,-90]]) { g.moveTo(x,y-7); g.quadraticCurveTo(x+4.5,y,x,y+5); g.quadraticCurveTo(x-4.5,y,x,y-7); g.closePath(); } });
+  g.lineWidth = 1.6; g.strokeStyle = C.gold; g.beginPath(); g.moveTo(-16,-80); g.quadraticCurveTo(-14,-100,2,-104); g.quadraticCurveTo(20,-100,21,-82); g.stroke();
+  stroke(g, dome, 2.2);
+  const band = P2(p => { p.moveTo(-27,-70); p.lineTo(29,-73); p.lineTo(30,-83); p.lineTo(-25,-80); p.closePath(); });
+  fillA(g, band, C.gold, 0.95);
+  cut(g, g => { for (let x = -20; x <= 24; x += 7) circ(g, x, -76.5 + x * 0.05, 1.7); });
+  stroke(g, band, 2);
+  for (const [x,y,r] of [[27,-96,6.8],[2,-112,7]]) { const pm = P2(p => circ(p,x,y,r)); fillA(g, pm, C.red, 0.95); stroke(g, pm, 1.8); }
+  cut(g, g => { circ(g,27,-96,2); circ(g,2,-112,2.2); });
+}
+
+function drawChest(g) {
+  const body = P2(p => { p.moveTo(-14,-3); p.lineTo(14,-3); p.quadraticCurveTo(26,1,30,12); p.quadraticCurveTo(38,34,32,58); p.quadraticCurveTo(28,80,24,97); p.lineTo(-24,97); p.quadraticCurveTo(-32,72,-31,46); p.quadraticCurveTo(-32,20,-26,9); p.quadraticCurveTo(-21,0,-14,-3); p.closePath(); });
+  fillA(g, body, C.gold, 0.9);
+  scales(g, body, -36, 36, 13, 9, 9, 8, 4.3, C.goldDk);
+  cut(g, g => { for (let r = 0; r < 9; r++) { const y = 12 + r * 8; for (let x = -36 + (r % 2 ? 4.5 : 0); x <= 36; x += 9) circ(g, x, y, 1.4); } });
+  const belt = P2(p => { p.moveTo(-27,80); p.lineTo(28,80); p.lineTo(25,94); p.lineTo(-25,94); p.closePath(); });
+  fillA(g, belt, C.red, 0.95); stroke(g, belt, 2);
+  cut(g, g => { for (let x = -20; x <= 12; x += 8) { g.moveTo(x,84); g.lineTo(x+2.5,87); g.lineTo(x,90); g.lineTo(x-2.5,87); g.closePath(); } });
+  const bk = P2(p => { p.moveTo(16,82); p.lineTo(26,82); p.lineTo(24,93); p.lineTo(15,93); p.closePath(); }); fillA(g, bk, C.gold, 1); stroke(g, bk, 1.6);
+  const mr = P2(p => circ(p,12,42,13)); fillA(g, mr, C.red, 0.95); stroke(g, mr, 2);
+  cut(g, g => { g.moveTo(22,42); g.arc(12,42,10,0,Math.PI*2); g.moveTo(19.5,42); g.arc(12,42,7.5,0,Math.PI*2,true); });
+  fillA(g, P2(p => circ(p,12,42,4)), C.gold, 1);
+  const col = P2(p => { p.moveTo(-17,-5); p.quadraticCurveTo(0,-9,17,-5); p.lineTo(19,7); p.quadraticCurveTo(0,3,-19,7); p.closePath(); });
+  fillA(g, col, C.red, 0.95); stroke(g, col, 2);
+  cut(g, g => { for (let x = -12; x <= 12; x += 6) circ(g, x, 1, 1.5); });
+  stroke(g, body, 2.8);
+}
+
+function drawWaist(g) {
+  const sk = P2(p => { p.moveTo(-25,-4); p.lineTo(25,-4); p.quadraticCurveTo(33,22,38,52);
+    for (const [x,y] of [[33,70],[27,58],[20,74],[13,60],[5,76],[-3,61],[-11,75],[-18,59],[-26,72],[-32,56],[-38,66],[-37,50]]) p.lineTo(x,y);
+    p.quadraticCurveTo(-33,22,-25,-4); p.closePath(); });
+  fillA(g, sk, C.orange, 0.9);
+  g.save(); g.clip(sk); g.fillStyle = C.line; g.globalAlpha = 0.85;
+  for (const [x1,y1,x2,y2,x3,y3] of [[-30,14,-12,20,-28,26],[-34,40,-12,44,-30,51],[-8,8,8,15,-6,21],[2,30,20,36,4,43],[14,8,32,14,16,22],[16,48,36,52,20,59],[-16,57,0,62,-12,68]]) {
+    g.beginPath(); g.moveTo(x1,y1); g.quadraticCurveTo(x2-4,y2-5,x2,y2); g.quadraticCurveTo(x2-5,y2+2,x3,y3); g.quadraticCurveTo((x1+x3)/2+4,(y1+y3)/2,x1,y1); g.fill();
+  }
+  g.restore();
+  stroke(g, sk, 2.4);
+  const wb = P2(p => { p.moveTo(-27,-7); p.lineTo(27,-7); p.lineTo(26,5); p.lineTo(-26,5); p.closePath(); });
+  fillA(g, wb, C.red, 0.95); stroke(g, wb, 2);
+  cut(g, g => { for (let x = -20; x <= 20; x += 8) circ(g, x, -1, 1.6); });
+  const sash = P2(p => { p.moveTo(14,3); p.lineTo(22,3); p.quadraticCurveTo(30,30,32,60); p.lineTo(27,54); p.lineTo(24,62); p.quadraticCurveTo(20,30,14,3); p.closePath(); });
+  fillA(g, sash, C.red, 0.92); stroke(g, sash, 1.8);
+}
+
+function drawLeg(g) {
+  const tr = P2(p => { p.moveTo(-14,-6); p.quadraticCurveTo(0,-11,14,-6); p.lineTo(12,86); p.quadraticCurveTo(11,118,9,148); p.lineTo(-10,148); p.quadraticCurveTo(-12,118,-12,86); p.closePath(); });
+  fillA(g, tr, C.red, 0.9);
+  cut(g, g => { for (const y of [18,42,66,112]) { circ(g,0,y,1.6); circ(g,-4.5,y,1.8); circ(g,4.5,y,1.8); circ(g,0,y-4.5,1.8); circ(g,0,y+4.5,1.8); } });
+  stroke(g, tr, 2.4);
+  const knee = P2(p => p.ellipse(1,88,13,9,0,0,Math.PI*2)); fillA(g, knee, C.gold, 0.95); stroke(g, knee, 1.8);
+  cut(g, g => g.ellipse(1,88,6,3.6,0,0,Math.PI*2));
+  const shin = P2(p => { p.moveTo(-11.5,134); p.lineTo(10.5,134); p.lineTo(10,146); p.lineTo(-11,146); p.closePath(); }); fillA(g, shin, C.gold, 0.95); stroke(g, shin, 1.6);
+  const boot = P2(p => { p.moveTo(-12,145); p.lineTo(10,145); p.quadraticCurveTo(16,157,32,159); p.quadraticCurveTo(45,159,51,149); p.quadraticCurveTo(57,160,47,170); p.lineTo(-13,172); p.quadraticCurveTo(-16,158,-12,145); p.closePath(); });
+  fillA(g, boot, C.boot, 0.92);
+  g.lineWidth = 2.2; g.strokeStyle = C.gold;
+  g.beginPath(); g.arc(14,160,4.5,Math.PI*0.9,Math.PI*2.4); g.stroke();
+  g.beginPath(); g.arc(25,161,3.6,Math.PI*0.9,Math.PI*2.4); g.stroke();
+  g.beginPath(); g.moveTo(-6,152); g.quadraticCurveTo(4,149,8,158); g.stroke();
+  cut(g, g => { g.moveTo(-13,166.5); g.lineTo(47,165); g.lineTo(46,170); g.lineTo(-13,172); g.closePath(); }, 0.8);
+  stroke(g, boot, 2.4);
+}
+
+function drawUpper(g) {
+  const sl = P2(p => { p.moveTo(-11,0); p.lineTo(11,0); p.quadraticCurveTo(12.5,30,9,58); p.lineTo(-9,58); p.quadraticCurveTo(-12.5,30,-11,0); p.closePath(); });
+  fillA(g, sl, C.gold, 0.9);
+  scales(g, sl, -12, 12, 14, 7, 8, 7, 3.8, C.goldDk);
+  stroke(g, sl, 2.2);
+  const pd = P2(p => { p.moveTo(-17,6); p.quadraticCurveTo(-20,-6,-10,-12); p.quadraticCurveTo(0,-19,10,-12); p.quadraticCurveTo(20,-6,17,6); p.quadraticCurveTo(13,14,6,12); p.quadraticCurveTo(0,18,-6,12); p.quadraticCurveTo(-13,14,-17,6); p.closePath(); });
+  fillA(g, pd, C.red, 0.93); stroke(g, pd, 2);
+  const pdi = P2(p => p.ellipse(0,0,9,7,0,0,Math.PI*2)); fillA(g, pdi, C.gold, 0.95); stroke(g, pdi, 1.4);
+  cut(g, g => { circ(g,-5,1,1.6); circ(g,5,1,1.6); circ(g,0,-4,1.6); });
+}
+
+function drawFore(g) {
+  const sl = P2(p => { p.moveTo(-9,-3); p.lineTo(9,-3); p.lineTo(8.5,40); p.lineTo(-8.5,40); p.closePath(); });
+  fillA(g, sl, C.red, 0.9);
+  cut(g, g => { for (const y of [9,20,31]) { circ(g,-3.5,y,1.5); circ(g,3.5,y,1.5); } });
+  stroke(g, sl, 2.2);
+  const br = P2(p => { p.moveTo(-10,37); p.lineTo(10,37); p.lineTo(9,54); p.lineTo(-9,54); p.closePath(); });
+  fillA(g, br, C.gold, 0.95);
+  g.lineWidth = 1.4; g.strokeStyle = C.goldDk; for (const y of [42,47]) { g.beginPath(); g.moveTo(-9,y); g.lineTo(9,y); g.stroke(); }
+  stroke(g, br, 2);
+}
+
+function drawHand(g) {
+  const f = P2(p => { p.moveTo(-7,1); p.quadraticCurveTo(-13,9,-11,18); p.quadraticCurveTo(-8,28,3,27); p.quadraticCurveTo(13,25,12,14); p.quadraticCurveTo(12,4,7,1); p.closePath(); });
+  fillA(g, f, C.fur, 0.93);
+  g.lineWidth = 1.5; g.strokeStyle = C.line;
+  for (const y of [10,15.5,21]) { g.beginPath(); g.moveTo(3,y); g.quadraticCurveTo(8,y-1,12,y+0.5); g.stroke(); }
+  g.beginPath(); g.moveTo(-6,10); g.quadraticCurveTo(-1,13,1,19); g.stroke();
+  stroke(g, f, 2.2);
+}
+
+function drawStaff(g) {
+  const L0 = -206, L1 = 176;
+  const body = P2(p => { p.moveTo(L0,-4); p.lineTo(L1,-4); p.lineTo(L1,4); p.lineTo(L0,4); p.closePath(); });
+  fillA(g, body, C.staff, 0.95);
+  for (const [a,b] of [[L0,L0+26],[L1-26,L1]]) {
+    const h = P2(p => { p.moveTo(a,-5.5); p.lineTo(b,-5.5); p.lineTo(b,5.5); p.lineTo(a,5.5); p.closePath(); });
+    fillA(g, h, C.gold, 1); stroke(g, h, 1.8);
+    g.lineWidth = 1.3; g.strokeStyle = C.goldDk; for (let x = a + 6; x < b; x += 6) { g.beginPath(); g.moveTo(x,-5); g.lineTo(x,5); g.stroke(); }
+  }
+  cut(g, g => { for (let x = L0 + 44; x < L1 - 40; x += 26) circ(g, x, 0, 1.4); }, 0.7);
+  stroke(g, body, 2);
+}
+
+const DEF = { head:[drawHead,-64,-138,50,4], chest:[drawChest,-38,-12,42,101], waist:[drawWaist,-42,-10,42,80], leg:[drawLeg,-20,-14,60,176],
+  upper:[drawUpper,-22,-21,22,61], fore:[drawFore,-13,-6,13,57], hand:[drawHand,-15,-2,15,30], staff:[drawStaff,-210,-9,180,9] };
+const SPR = {};
+function buildSprites(k) {
+  for (const [name, [fn, x0, y0, x1, y1]] of Object.entries(DEF)) {
+    const c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * k); c.height = Math.ceil((y1 - y0) * k);
+    const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); g.lineJoin = 'round'; g.lineCap = 'round';
+    fn(g); SPR[name] = { c, x0, y0, w: x1 - x0, h: y1 - y0 };
+  }
+}
+
+function cloud(g, x, y, s, col) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const p = new Path2D(); circ(p,0,0,26); circ(p,30,-12,32); circ(p,64,2,24); p.rect(-24,0,110,22);
+  g.globalAlpha = 0.5; g.fillStyle = col; g.fill(p); g.globalAlpha = 1;
+  g.save(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 3.4; g.lineCap = 'round';
+  for (const [cx, cy, r] of [[0,0,26],[30,-12,32],[64,2,24]]) { g.beginPath(); for (let a = 0; a < 4.8; a += 0.1) { const rr = r * 0.64 * (1 - a / 6.6), px = cx + Math.cos(a + Math.PI) * rr, py = cy + Math.sin(a + Math.PI) * rr; if (a) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); }
+  g.beginPath(); g.moveTo(-14,15); g.lineTo(78,15); g.stroke();
+  g.restore(); g.restore();
+}
+function drawScenery(h) {
+  cloud(h, 170, 120, 1.25, C.indigo);
+  cloud(h, 1120, 430, 0.8, C.red);
+  const rock = P2(p => { p.moveTo(1338,750); p.quadraticCurveTo(1326,690,1352,648); p.quadraticCurveTo(1340,610,1374,586); p.quadraticCurveTo(1404,560,1430,584); p.quadraticCurveTo(1468,572,1476,616); p.quadraticCurveTo(1502,650,1484,690); p.quadraticCurveTo(1504,724,1494,750); p.closePath(); });
+  h.strokeStyle = '#4a2a14'; h.lineCap = 'round';
+  h.lineWidth = 5; h.beginPath(); h.moveTo(1424,592); h.quadraticCurveTo(1402,540,1352,520); h.stroke();
+  h.lineWidth = 3; h.beginPath(); h.moveTo(1392,546); h.quadraticCurveTo(1388,516,1404,496); h.stroke();
+  for (const [x,y,a] of [[1366,514,-0.6],[1380,530,0.5],[1400,502,-0.9],[1412,520,0.4],[1350,526,0.9]]) { h.save(); h.translate(x,y); h.rotate(a); h.globalAlpha = 0.8; h.fillStyle = C.leaf; h.beginPath(); h.ellipse(0,0,11,4.5,0,0,Math.PI*2); h.fill(); h.restore(); }
+  for (const [x,y] of [[1358,536],[1398,512],[1384,552]]) { h.globalAlpha = 0.9; h.fillStyle = C.peach; h.beginPath(); h.arc(x,y,9,0,Math.PI*2); h.fill(); h.globalAlpha = 1; h.lineWidth = 1.6; h.strokeStyle = C.line; h.stroke(); h.beginPath(); h.moveTo(x,y-8); h.quadraticCurveTo(x+3,y,x,y+8); h.stroke(); }
+  h.globalAlpha = 0.72; h.fillStyle = C.stone; h.fill(rock); h.globalAlpha = 1;
+  const holes = [[1398,628,14,20,0.3],[1448,662,10,15,-0.4],[1372,702,9,12,0.2],[1462,714,7,10,0]];
+  cut(h, g => { for (const [x,y,a,b,r] of holes) { g.moveTo(x + a, y); g.ellipse(x,y,a,b,r,0,Math.PI*2); } });
+  h.lineWidth = 2.4; h.strokeStyle = C.line; h.stroke(rock);
+  for (const [x,y,a,b,r] of holes) { h.beginPath(); h.ellipse(x,y,a,b,r,0,Math.PI*2); h.lineWidth = 1.8; h.stroke(); }
+  h.lineWidth = 1.4; h.strokeStyle = 'rgba(43,23,12,.55)';
+  for (const [a,b,c,d,e,f] of [[1350,670,1370,656,1386,664],[1420,600,1440,594,1458,606],[1466,690,1480,700,1478,720],[1400,720,1420,730,1440,724]]) { h.beginPath(); h.moveTo(a,b); h.quadraticCurveTo(c,d,e,f); h.stroke(); }
+}
+function buildScreen(k) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(SCR.w * k)); c.height = Math.max(1, Math.round(SCR.h * k));
+  const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -SCR.x * k, -SCR.y * k);
+  const gr = g.createRadialGradient(LAMP.x, LAMP.y, 20, LAMP.x, LAMP.y + 30, 1000);
+  gr.addColorStop(0, '#fff8e6'); gr.addColorStop(0.32, '#f9e3b6'); gr.addColorStop(0.68, '#e9b56c'); gr.addColorStop(1, '#9c5f27');
+  g.fillStyle = gr; g.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.strokeStyle = '#6b3d12'; g.lineWidth = 0.7;
+  for (let i = 0; i < 700; i++) { const x = SCR.x + rnd() * SCR.w, y = SCR.y + rnd() * SCR.h, l = 8 + rnd() * 26; g.globalAlpha = 0.03 + rnd() * 0.04; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * 0.5, y + (rnd() - 0.5) * 3, x + l, y + (rnd() - 0.5) * 2); g.stroke(); }
+  g.globalAlpha = 1;
+  const sc = document.createElement('canvas'); sc.width = c.width; sc.height = c.height;
+  const h = sc.getContext('2d'); h.setTransform(k, 0, 0, k, -SCR.x * k, -SCR.y * k); h.lineJoin = 'round';
+  drawScenery(h);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(sc, 0, 0);
+  SPR.screen = { c };
+}
+
+/* ---------- drawing each frame ---------- */
+function piece(g, spr, x, y, th, fx, r) { g.save(); g.translate(x, y); g.rotate(th); g.scale(fx * K, K); if (r) g.rotate(r); g.drawImage(spr.c, spr.x0, spr.y0, spr.w, spr.h); g.restore(); }
+function jointList() { const f = arms[0], b = arms[1]; return [S.N, S.J, f.sw, b.sw, f.E, b.E, f.W, b.W, legs[0].hw, legs[1].hw]; }
+function drawArm(g, A, withStaff) {
+  const s = A.sw, tH = sa(A.W, A.H);
+  if (withStaff) {
+    piece(g, SPR.staff, A.H.x, A.H.y, tH, S.fs, staffOff);
+    const v0 = rot(Math.cos(staffOff) * S.fs, Math.sin(staffOff), tH);
+    staffSeg = [{ x: A.H.x - v0.x * 206 * K, y: A.H.y - v0.y * 206 * K }, { x: A.H.x + v0.x * 176 * K, y: A.H.y + v0.y * 176 * K }];
+  }
+  piece(g, SPR.upper, s.x, s.y, sa(s, A.E), S.fs);
+  piece(g, SPR.fore, A.E.x, A.E.y, sa(A.E, A.W), S.fs);
+  piece(g, SPR.hand, A.W.x, A.W.y, tH, S.fs);
+}
+function drawPlumes(g) {
+  g.lineCap = 'round';
+  for (const pl of plumes) {
+    const p = pl.p, n = p.length;
+    for (let i = 0; i < n - 1; i++) {
+      const a = p[i], b = p[i + 1], u = i / (n - 1), dx = b.x - a.x, dy = b.y - a.y, L = hyp(dx, dy) || 1, nx = -dy / L, ny = dx / L, bl = 9 * (1 - u) + 3;
+      g.strokeStyle = C.barb; g.globalAlpha = 0.85; g.lineWidth = 1.3;
+      for (const sg of [1, -1]) { g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x + nx * bl * sg - dx / L * bl * 0.8, b.y + ny * bl * sg - dy / L * bl * 0.8); g.stroke(); }
+      g.globalAlpha = 1; g.strokeStyle = i % 2 ? C.hair : C.plume; g.lineWidth = 6.5 - 4.5 * u;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+    }
+  }
+}
+function drawPuppet(g) {
+  drawArm(g, arms[1], false);
+  for (const i of [1, 0]) { const L = legs[i]; piece(g, SPR.leg, L.hw.x, L.hw.y, L.th, S.fs); }
+  piece(g, SPR.waist, S.J.x, S.J.y, S.tw, S.fs);
+  piece(g, SPR.chest, S.N.x, S.N.y, S.aw, S.fs);
+  drawPlumes(g);
+  piece(g, SPR.head, S.N.x, S.N.y, S.aw + S.hA * S.fs, S.fs);
+  drawArm(g, arms[0], true);
+  for (const j of jointList()) { g.fillStyle = C.line; g.beginPath(); g.arc(j.x, j.y, 3.4, 0, Math.PI * 2); g.fill(); g.fillStyle = '#f7e9c8'; g.beginPath(); g.arc(j.x, j.y, 1.2, 0, Math.PI * 2); g.fill(); }
+  g.lineWidth = 2; g.strokeStyle = C.line;
+  for (const r of rods) { const a = rodAttach(r); g.beginPath(); g.arc(a.x, a.y, 4.4, 0, Math.PI * 2); g.stroke(); }
+}
+function isHot(id) { if (tour.on && TOUR[tour.i].hl === 'rods') return true; if (hover === id) return true; for (const g of grabs.values()) if (g.id === id) return true; return false; }
+function seg(a, b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+function rodGeom() {
+  for (const r of rods) {
+    const A = disp(rodAttach(r)), G = { x: r.gx, y: GRIP_Y };
+    const y = Math.min(A.y, GROUND - 1), t = (GROUND - y) / Math.max(1, G.y - y);
+    r.A = A; r.G = G; r.Cs = { x: A.x + (G.x - A.x) * t, y: GROUND };
+  }
+}
+function drawStick(r) {
+  const a = r.Cs, g = r.G; let dx = g.x - a.x, dy = g.y - a.y; const L = hyp(dx, dy) || 1; dx /= L; dy /= L;
+  const end = { x: g.x + dx * 70, y: g.y + dy * 70 }, hot = isHot(r.id);
+  ctx.lineCap = 'round';
+  if (hot) { ctx.strokeStyle = 'rgba(201,168,102,.32)'; ctx.lineWidth = 20; seg(a, end); }
+  ctx.strokeStyle = '#b8925a'; ctx.lineWidth = 7; seg(a, end);
+  ctx.strokeStyle = '#7c5c32'; ctx.lineWidth = 2;
+  for (let t = 40; t < L - 30; t += 48) { const p = { x: a.x + dx * t, y: a.y + dy * t }; ctx.beginPath(); ctx.moveTo(p.x - dy * 4.5, p.y + dx * 4.5); ctx.lineTo(p.x + dy * 4.5, p.y - dx * 4.5); ctx.stroke(); }
+  ctx.strokeStyle = hot ? '#93412a' : '#6e2f1d'; ctx.lineWidth = 13; seg({ x: g.x - dx * 24, y: g.y - dy * 24 }, { x: g.x + dx * 46, y: g.y + dy * 46 });
+  ctx.strokeStyle = 'rgba(201,168,102,.5)'; ctx.lineWidth = 1.5;
+  for (let t = -20; t < 46; t += 8) { const p = { x: g.x + dx * t, y: g.y + dy * t }; ctx.beginPath(); ctx.moveTo(p.x - dy * 6 - dx * 2, p.y + dx * 6 - dy * 2); ctx.lineTo(p.x + dy * 6 + dx * 2, p.y - dx * 6 + dy * 2); ctx.stroke(); }
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function setFont(px, w = 500) { ctx.font = `${w} ${px}px "DM Sans", "Segoe UI", sans-serif`; }
+function spaced(px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
+function flame(x, y, sc) {
+  const f = reduce ? 1 : 1 + 0.06 * Math.sin(S.t * 7) + 0.04 * Math.sin(S.t * 11.3);
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc * f);
+  const gl = ctx.createRadialGradient(0, -8, 2, 0, -8, 34); gl.addColorStop(0, 'rgba(255,214,130,.55)'); gl.addColorStop(1, 'rgba(255,214,130,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -8, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f2a33a'; ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(10, -10, 6, -2); ctx.quadraticCurveTo(0, 4, -6, -2); ctx.quadraticCurveTo(-10, -10, 0, -26); ctx.fill();
+  ctx.fillStyle = '#fff1c2'; ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(5, -7, 3, -3); ctx.quadraticCurveTo(0, 0, -3, -3); ctx.quadraticCurveTo(-5, -7, 0, -16); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#8a5a2b'; ctx.fillRect(x - 11 * sc, y + 2 * sc, 22 * sc, 7 * sc);
+}
+function drawInset(hl) {
+  const x = 1196, y = 44, w = 320, h = 176, cy = y + 98, lampX = x + 46, scrX = x + 220, eyeX = x + 282;
+  ctx.fillStyle = 'rgba(28,26,24,.88)'; roundRect(x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = hl ? 'rgba(217,103,79,.95)' : 'rgba(201,168,102,.45)'; ctx.lineWidth = hl ? 3 : 1.5; roundRect(x, y, w, h, 12); ctx.stroke();
+  setFont(15, 700); spaced(2); ctx.fillStyle = '#C9A866'; ctx.textAlign = 'left'; ctx.fillText('SIDE VIEW', x + 18, y + 28); spaced(0);
+  ctx.strokeStyle = 'rgba(255,214,140,.3)'; ctx.lineWidth = 1.5;
+  for (const dy of [-48, -24, 0, 24, 48]) seg({ x: lampX, y: cy - 6 }, { x: scrX, y: cy + dy });
+  flame(lampX, cy + 4, 1);
+  const pxm = scrX - 9 - S.depth * (scrX - lampX - 50);
+  ctx.strokeStyle = '#b8925a'; ctx.lineWidth = 2.2; seg({ x: pxm, y: cy - 22 }, { x: pxm - 34, y: cy + 62 }); seg({ x: pxm, y: cy + 8 }, { x: pxm - 22, y: cy + 62 });
+  ctx.strokeStyle = '#e3ad35'; ctx.lineWidth = 4; seg({ x: pxm, y: cy - 34 }, { x: pxm, y: cy + 30 });
+  const sh = 1 + S.depth * 0.9;
+  ctx.fillStyle = `rgba(40,25,15,${(0.9 - 0.45 * S.depth).toFixed(2)})`; ctx.fillRect(scrX + 1, cy - 34 * sh, 3, 64 * sh);
+  ctx.fillStyle = '#F2EADB'; ctx.globalAlpha = 0.9; ctx.fillRect(scrX - 2, cy - 60, 3, 120); ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#F2EADB'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(eyeX - 14, cy); ctx.quadraticCurveTo(eyeX, cy - 11, eyeX + 14, cy); ctx.quadraticCurveTo(eyeX, cy + 11, eyeX - 14, cy); ctx.stroke();
+  ctx.fillStyle = '#F2EADB'; ctx.beginPath(); ctx.arc(eyeX - 4, cy, 4, 0, Math.PI * 2); ctx.fill();
+  setFont(16, 500); ctx.textAlign = 'center'; ctx.fillStyle = '#b8ab95';
+  ctx.fillText('lamp', lampX, y + h - 12); ctx.fillText('screen', scrX, y + h - 12); ctx.fillText('you', eyeX, y + h - 12);
+  ctx.fillStyle = '#e3ad35'; ctx.fillText('puppet', Math.max(x + 70, pxm - 8), y + 54);
+  ctx.textAlign = 'left';
+}
+function drawLegend() {
+  const x = 996, y = 236, w = 520, h = 154;
+  ctx.fillStyle = 'rgba(28,26,24,.88)'; roundRect(x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(201,168,102,.45)'; ctx.lineWidth = 1.5; roundRect(x, y, w, h, 12); ctx.stroke();
+  setFont(15, 700); spaced(2); ctx.fillStyle = '#C9A866'; ctx.fillText("HOW HE'S BUILT", x + 20, y + 30); spaced(0);
+  setFont(21, 500); ctx.fillStyle = '#F2EADB';
+  ctx.fillText('11 pieces of thin, dyed leather', x + 20, y + 66);
+  ctx.fillText('10 joints, each tied with a knot of thread', x + 20, y + 98);
+  ctx.fillText('3 rods: 1 at the neck, 2 for the hands', x + 20, y + 130);
+}
+function drawJointRings() {
+  const pulse = reduce ? 1 : 0.8 + 0.2 * Math.sin(S.t * 3.2);
+  ctx.strokeStyle = 'rgba(162,58,42,.95)'; ctx.lineWidth = 3;
+  for (const j of jointList()) { const q = disp(j); ctx.beginPath(); ctx.arc(q.x, q.y, 9 + 4 * pulse, 0, Math.PI * 2); ctx.stroke(); }
+  const e = disp(arms[0].E); setFont(18, 700); ctx.fillStyle = '#7d2418';
+  ctx.fillText('joint', e.x + 18, e.y + 6);
+}
+function drawRodLabels() {
+  const on = S.joints || (tour.on && TOUR[tour.i].hl === 'rods');
+  const names = { main: 'body rod', front: 'hand rod', back: 'hand rod' }, ys = { main: 812, front: 812, back: 872 };
+  setFont(18, on ? 700 : 500); ctx.fillStyle = on ? '#F2EADB' : 'rgba(184,171,149,.8)';
+  for (const r of rods) {
+    const yy = ys[r.id], a = r.Cs, g = r.G, t = (yy - a.y) / Math.max(1, g.y - a.y), xx = a.x + (g.x - a.x) * t, left = r.id === 'main';
+    ctx.textAlign = left ? 'right' : 'left'; ctx.fillText(names[r.id], xx + (left ? -16 : 16), yy + 6);
+  }
+  ctx.textAlign = 'left';
+}
+function render() {
+  const { s, ox, oy, dpr } = view; if (!s || !SPR.screen) return;
+  const B = [dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(...B);
+  const ag = ctx.createLinearGradient(0, GROUND, 0, WH); ag.addColorStop(0, '#2c241e'); ag.addColorStop(1, 'rgba(28,26,24,0)');
+  ctx.fillStyle = ag; ctx.fillRect(SCR.x - 14, GROUND, SCR.w + 28, WH - GROUND);
+  ctx.drawImage(SPR.screen.c, SCR.x, SCR.y, SCR.w, SCR.h);
+  const fl = (reduce || STILL) ? 0.03 : 0.035 + 0.022 * Math.sin(S.t * 1.7) + 0.014 * Math.sin(S.t * 3.1 + 1.3) + 0.008 * Math.sin(S.t * 5.3 + 0.4);
+  ctx.fillStyle = `rgba(96,48,8,${clamp(fl, 0, 0.1).toFixed(3)})`; ctx.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+  if (tour.on && TOUR[tour.i].hl === 'lamp') {
+    const p = reduce ? 1 : 0.7 + 0.3 * Math.sin(S.t * 2.4), gl = ctx.createRadialGradient(LAMP.x, LAMP.y, 10, LAMP.x, LAMP.y, 520);
+    gl.addColorStop(0, `rgba(255,250,230,${(0.5 * p).toFixed(2)})`); gl.addColorStop(1, 'rgba(255,250,230,0)');
+    ctx.fillStyle = gl; ctx.fillRect(SCR.x, SCR.y, SCR.w, SCR.h);
+  }
+  // the puppet, pressed against the cloth: light passes through the dyed leather
+  const ds = dsNow();
+  lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, layer.width, layer.height);
+  lx.setTransform(...B); lx.translate(LAMP.x, LAMP.y); lx.scale(ds, ds); lx.translate(-LAMP.x, -LAMP.y);
+  lx.lineJoin = 'round';
+  drawPuppet(lx);
+  rodGeom();
+  ctx.save(); ctx.beginPath(); ctx.rect(SCR.x, SCR.y, SCR.w, SCR.h); ctx.clip();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply';
+  const d = S.depth;
+  if (d > 0.01) ctx.filter = `blur(${(d * 11 * s * dpr).toFixed(1)}px) saturate(${(1 - 0.7 * d).toFixed(2)}) brightness(${(1 - 0.3 * d).toFixed(2)})`;
+  ctx.drawImage(layer, 0, 0); ctx.filter = 'none';
+  ctx.setTransform(...B); ctx.filter = `blur(${((1.2 + d * 6) * s * dpr).toFixed(1)}px)`; ctx.lineCap = 'round';
+  for (const r of rods) { const hot = isHot(r.id); ctx.strokeStyle = hot ? 'rgba(45,26,14,.8)' : 'rgba(45,26,14,.5)'; ctx.lineWidth = hot ? 5 : 3.4; seg(r.A, r.Cs); }
+  ctx.filter = 'none'; ctx.restore();
+  ctx.setTransform(...B);
+  ctx.lineWidth = 14; ctx.strokeStyle = '#7a2a1d'; ctx.strokeRect(SCR.x - 7, SCR.y - 7, SCR.w + 14, SCR.h + 14);
+  ctx.lineWidth = 2; ctx.strokeStyle = '#C9A866'; ctx.strokeRect(SCR.x - 1, SCR.y - 1, SCR.w + 2, SCR.h + 2);
+  for (const r of rods) drawStick(r);
+  ctx.fillStyle = '#3b2315'; ctx.fillRect(SCR.x - 14, GROUND, SCR.w + 28, BEAM);
+  ctx.fillStyle = '#C9A866'; ctx.fillRect(SCR.x - 14, GROUND, SCR.w + 28, 2);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(SCR.x - 14, GROUND + BEAM - 3, SCR.w + 28, 3);
+  if (STILL) return;
+  drawRodLabels();
+  const hl = tour.on ? TOUR[tour.i].hl : null;
+  drawInset(hl === 'lamp' || hl === 'inset');
+  if (S.joints) { drawJointRings(); drawLegend(); }
+}
+
+/* ---------- the guided tour ---------- */
+const tour = { on: false, i: 0, t: 0, x0: 700 };
+const TOUR = [
+  { t: 'Shadow puppet shows (皮影戏) are about 1,000 years old in China. A lamp burns behind a cloth screen, and the audience sits on the other side. Look at the side view in the corner.', hl: 'lamp' },
+  { t: 'The puppet is pressed flat against the screen. It is cut from leather scraped so thin that light shines through, then dyed, so its colours glow.', hl: 'puppet' },
+  { t: 'Pull the puppet back toward the lamp and its shadow grows bigger, softer and blurrier. Pressed to the screen, it is sharp again.', hl: 'inset',
+    drive(t) { S.depthT = 0.85 * Math.pow(Math.sin(t * 0.9), 2); $('dist').value = Math.round(S.depthT * 100); },
+    exit() { S.depthT = 0; $('dist').value = 0; } },
+  { t: 'He is 11 pieces tied together at 10 joints. Nothing is glued, so his arms, legs and waist swing freely when the body moves.', hl: 'joints',
+    enter() { setJoints(true); }, drive(t) { if (!S.mainHeld) S.Pt.x = tour.x0 + 60 * Math.sin(t * 2.4); }, exit() { setJoints(false); S.Pt.x = tour.x0; } },
+  { t: 'Three rods work him. One at the neck carries his body; two thin ones move his hands. Below the screen is where the puppeteer holds them.', hl: 'rods',
+    enter() { const A = arms[0]; A.free = false; A.auto = true; A.tgt = { x: A.H.x, y: A.H.y }; },
+    drive(t) { const A = arms[0]; if (A.held) return; A.tgt = { x: A.sw.x + S.fs * K * (72 + 28 * Math.cos(t * 1.7)), y: A.sw.y - K * (8 + 58 * Math.sin(t * 1.7)) }; },
+    exit() { const A = arms[0]; A.auto = false; A.pose = toLocal(A.H); } },
+  { t: 'To walk, the puppeteer bobs the body rod up and down as it moves along. The legs swing by themselves.', hl: null,
+    enter() { setWalk(true); }, exit() { setWalk(false); } },
+  { t: 'Your turn. Drag a rod below the screen, or grab the puppet itself. Try the buttons above for walking, turning and bowing.', hl: null }
+];
+const card = $('card'), cardN = $('cardN'), cardT = $('cardT'), cardB = $('cardB');
+function btn(label, fn, primary) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (primary) b.className = 'primary'; b.addEventListener('click', fn); return b; }
+function showWelcome() {
+  card.hidden = false; cardN.textContent = 'New here?';
+  cardT.textContent = 'Never seen a shadow puppet show? A one-minute tour shows how it works, then he is yours to play with.';
+  cardB.replaceChildren(btn('Show me how it works', startTour, true), btn('Just let me play', () => { card.hidden = true; }));
+}
+function tourEnter() {
+  const st = TOUR[tour.i]; tour.t = 0; if (st.enter) st.enter();
+  card.hidden = false; cardN.textContent = `How it works · ${tour.i + 1} of ${TOUR.length}`; cardT.textContent = st.t;
+  const last = tour.i === TOUR.length - 1;
+  cardB.replaceChildren(...[tour.i > 0 ? btn('Back', () => goTour(-1)) : null, btn(last ? 'Start playing' : 'Next', () => last ? endTour() : goTour(1), true), last ? null : btn('Close', endTour)].filter(Boolean));
+}
+function tourExit() { const st = TOUR[tour.i]; if (st.exit) st.exit(); }
+function startTour() { reset(); tour.on = true; tour.i = 0; tour.x0 = S.Pt.x; tourEnter(); }
+function goTour(d) { tourExit(); tour.i = clamp(tour.i + d, 0, TOUR.length - 1); tourEnter(); }
+function endTour() { if (tour.on) tourExit(); tour.on = false; card.hidden = true; }
+function tourDrive(dt) { tour.t += dt; const st = TOUR[tour.i]; if (st.drive) st.drive(tour.t); }
+function placeCard() {
+  const { s, ox, oy } = view; if (!s) return;
+  if (s < 0.5) {   // small screens: the card sits under the stage
+    const sw = stageEl.clientWidth;
+    card.style.left = sw / 2 + 'px'; card.style.top = (oy + WH * s + 10) + 'px'; card.style.width = Math.min(sw, 520) + 'px'; return;
+  }
+  const cx = ox + (SCR.x + 776) * s, w = Math.min(600, 560 * s + 40);
+  card.style.left = cx + 'px'; card.style.top = (oy + (SCR.y + 18) * s) + 'px'; card.style.width = w + 'px';
+}
+
+/* ---------- input ---------- */
+function evWorld(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - view.ox) / view.s, y: (e.clientY - r.top - view.oy) / view.s }; }
+function hitTest(raw) {
+  if (!rods[0].Cs) return null;
+  const ds = dsNow(), w = { x: LAMP.x + (raw.x - LAMP.x) / ds, y: LAMP.y + (raw.y - LAMP.y) / ds };
+  if (raw.y > GROUND) { let best = null, bd = 30; for (const r of rods) { const d = segDist(raw, r.Cs, { x: r.G.x + (r.G.x - r.Cs.x) * 0.3, y: r.G.y + 60 }); if (d < bd) { bd = d; best = r.id; } } return best; }
+  const f = arms[0], b = arms[1];
+  if (hyp(w.x - f.H.x, w.y - f.H.y) < 36) return 'front';
+  if (staffSeg && segDist(w, staffSeg[0], staffSeg[1]) < 16) return 'front';
+  if (hyp(w.x - b.H.x, w.y - b.H.y) < 34) return 'back';
+  if (segDist(w, f.sw, f.E) < 18 || segDist(w, f.E, f.W) < 18) return 'front';
+  if (segDist(w, b.sw, b.E) < 17 || segDist(w, b.E, b.W) < 17) return 'back';
+  const l = toLocal(w); if (l.x > -52 && l.x < 52 && l.y > -140 && l.y < 100) return 'main';
+  if (segDist(w, S.J, waistB) < 46) return 'main';
+  for (const L of legs) if (segDist(w, L.hw, L.A) < 26) return 'main';
+  for (const r of rods) if (segDist(raw, r.A, r.Cs) < 12) return r.id;
+  return null;
+}
+cv.addEventListener('pointerdown', e => {
+  const raw = evWorld(e), id = hitTest(raw); if (!id) return;
+  for (const g of grabs.values()) if (g.id === id) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  grabs.set(e.pointerId, { id, last: raw });
+  if (id === 'main') { S.mainHeld = true; if (S.walk) setWalk(false); }
+  else { const A = armById(id); A.held = true; A.auto = false; A.free = false; A.tgt = { x: A.H.x, y: A.H.y }; }
+  cv.style.cursor = 'grabbing';
+});
+cv.addEventListener('pointermove', e => {
+  const raw = evWorld(e), g = grabs.get(e.pointerId);
+  if (!g) { if (e.pointerType === 'mouse' && !grabs.size) { hover = hitTest(raw); cv.style.cursor = hover ? 'grab' : 'default'; } return; }
+  const ds = dsNow(), dx = (raw.x - g.last.x) / ds, dy = (raw.y - g.last.y) / ds; g.last = raw;
+  if (g.id === 'main') { S.Pt.x += dx; S.Pt.y += dy; S.Pt.x = clamp(S.Pt.x, SCR.x + 70, SCR.x + SCR.w - 70); S.Pt.y = clamp(S.Pt.y, SCR.y + 150 * K, GROUND - 175 * K); }
+  else { const A = armById(g.id); A.tgt.x += dx; A.tgt.y += dy; A.tgt = clampReach(A.sw, A.tgt, REACH + 20); }
+});
+function release(e) {
+  const g = grabs.get(e.pointerId); if (!g) return; grabs.delete(e.pointerId);
+  if (g.id === 'main') S.mainHeld = false; else { const A = armById(g.id); A.held = false; A.pose = toLocal(A.H); }
+  cv.style.cursor = grabs.size ? 'grabbing' : 'default';
+}
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+cv.addEventListener('pointerleave', e => { if (!grabs.size && e.pointerType === 'mouse') hover = null; });
+cv.addEventListener('dblclick', e => { const id = hitTest(evWorld(e)); if (id && id !== 'main') { const A = armById(id); A.free = true; A.held = false; A.auto = false; } });
+cv.addEventListener('wheel', e => { e.preventDefault(); S.aT = clamp(S.aT + e.deltaY * 0.0012, -0.6, 0.9); }, { passive: false });
+
+function syncUI() { $('bWalk').setAttribute('aria-pressed', S.walk ? 'true' : 'false'); $('bJoints').setAttribute('aria-pressed', S.joints ? 'true' : 'false'); $('bWalk').firstChild.textContent = S.walk ? 'Stop walking ' : 'Walk '; }
+$('bTour').addEventListener('click', startTour);
+$('bWalk').addEventListener('click', () => setWalk(!S.walk));
+$('bTurn').addEventListener('click', turn);
+$('bBow').addEventListener('click', bow);
+$('bDrop').addEventListener('click', dropArms);
+$('bJoints').addEventListener('click', () => setJoints(!S.joints));
+$('bReset').addEventListener('click', () => { endTour(); S.joints = false; reset(); $('dist').value = 0; });
+$('bFull').addEventListener('click', () => { const d = document; try { if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(() => {}); } catch (_) {} });
+$('dist').addEventListener('input', e => { S.depthT = e.target.value / 100; });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key.startsWith('Arrow')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'f') turn(); else if (k === 'b') bow(); else if (k === 'w') setWalk(!S.walk); else if (k === 'd') dropArms(); else if (k === 'j') setJoints(!S.joints);
+  else if (k === 'r') { endTour(); reset(); }
+  else if (tour.on && e.key === 'ArrowRight') { if (tour.i < TOUR.length - 1) goTour(1); else endTour(); }
+  else if (tour.on && e.key === 'ArrowLeft') goTour(-1);
+  else if (e.key === 'Escape') endTour();
+  else if (e.key === 'ArrowUp') S.aT = clamp(S.aT - 0.12, -0.6, 0.9);
+  else if (e.key === 'ArrowDown') S.aT = clamp(S.aT + 0.12, -0.6, 0.9);
+  else return;
+  e.preventDefault();
+});
+
+/* ---------- sizing and the loop ---------- */
+function resize() {
+  const r = stageEl.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = layer.width = Math.max(1, Math.round(r.width * dpr)); cv.height = layer.height = Math.max(1, Math.round(r.height * dpr));
+  const s = Math.min(r.width / WW, r.height / WH); view = { s, ox: (r.width - WW * s) / 2, oy: s < 0.5 ? 0 : (r.height - WH * s) / 2, dpr };
+  buildSprites(clamp(s * dpr * 1.15, 0.5, 4)); buildScreen(s * dpr); placeCard(); render();
+}
+S.joints = false; reset();
+if (STILL) card.hidden = true; else showWelcome();
+new ResizeObserver(resize).observe(stageEl);
+let last = performance.now(), acc = 0;
+function frame(now) {
+  let dt = Math.min(0.1, (now - last) / 1000); last = now; acc += dt; let n = 0;
+  while (acc >= STEP && n < 8) { step(STEP); acc -= STEP; n++; }
+  if (n === 8) acc = 0;
+  render(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+})();
+</script>
+
+</body>
+</html>
