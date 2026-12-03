@@ -3,6 +3,14 @@
 A century of Chinese animation, from shadow puppets to box-office records.
 Class presentation by Patrick Yang for CRS360 Animation and Culture (18 November 2026).
 
+## ▶ Watch it online
+
+- **Presentation:** https://patrick131262.github.io/ink-to-nezha/
+- **Shadow puppet stage:** https://patrick131262.github.io/ink-to-nezha/puppet/
+- **Restore the Lost Reel (class game):** https://patrick131262.github.io/ink-to-nezha/lost-reel/
+
+Clicking a file in the list above only shows its code. Use these links to see the real thing.
+
 ## What's in this package
 
 | Folder or file | What it is |
@@ -11,7 +19,7 @@ Class presentation by Patrick Yang for CRS360 Animation and Culture (18 November
 | `puppet/index.html` | **Shadow puppet stage**: an interactive Monkey King puppet. Drag his three rods, or take the one-minute "How it works" tour |
 | `lost-reel/` | **Restore the Lost Reel**: the class game (quiz reels, Foley battle, stop-motion "Be the studio") |
 
-## How to open it
+## Without internet
 
 Click **Code → Download ZIP**, unzip the folder, then double-click a file. Chrome or Edge work best.
 
