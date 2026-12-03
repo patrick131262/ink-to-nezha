@@ -81,9 +81,9 @@
     if (started) return; started = true; start.hidden = true;
     startMedia(slides[cur]); poke();
   }
-  start.addEventListener('click', e => { e.stopPropagation(); begin(); });
+  start.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('a')) return; begin(); });
   document.addEventListener('click', e => {
-    if (!started) { begin(); return; }
+    if (!started) { if (!e.target.closest('a')) begin(); return; }
     if (e.target.closest('a, button, video, #notes')) return;
     next();
   });

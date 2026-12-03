@@ -3,10 +3,19 @@
 A century of Chinese animation, from shadow puppets to box-office records.
 Class presentation by Patrick Yang for CRS360 Animation and Culture (18 November 2026).
 
-## How to watch
+## What's in this package
 
-- **Downloaded copy:** click **Code → Download ZIP**, unzip the folder, then double-click `index.html`. It opens in Chrome or Edge.
-- **Online:** if this repository has GitHub Pages turned on, open the site link from the repository page.
+| Folder or file | What it is |
+|---|---|
+| `index.html` | The presentation: 27 slides with their clips, music and speaker notes |
+| `puppet/index.html` | **Shadow puppet stage**: an interactive Monkey King puppet. Drag his three rods, or take the one-minute "How it works" tour |
+| `lost-reel/` | **Restore the Lost Reel**: the class game (quiz reels, Foley battle, stop-motion "Be the studio") |
+
+## How to open it
+
+Click **Code → Download ZIP**, unzip the folder, then double-click a file. Chrome or Edge work best.
+
+### The presentation (`index.html`)
 
 Click **Start**, then:
 
@@ -17,7 +26,17 @@ Click **Start**, then:
 | F | Full screen |
 | N | Show the speaker notes |
 
-Clips play with sound. Click a clip to pause it. Slide 5 opens an interactive shadow puppet (`puppet/index.html`).
+Clips play with sound. Click a clip to pause it. Slide 5's "Work the rods yourself" button opens the puppet stage.
+
+### The puppet stage (`puppet/index.html`)
+
+Double-click it. Drag the rods below the screen or grab the puppet. Press **How it works** for the guided tour. Keys: W walk, F turn around, B bow.
+
+### The class game (`lost-reel/`)
+
+- **Quick look:** double-click `lost-reel/index.html`. The quiz reels work straight away. Students can join on their phones by scanning the QR code in the lobby.
+- **Full version** (Windows): double-click `lost-reel/Start activity.bat`. Microphone recording for the Foley battle and the camera for stop-motion need it. It opens the game at http://localhost:8777. Keep the black window open while you play.
+- How to run each part: `lost-reel/README.txt`. The printable flip-book cards are in `lost-reel/print/`.
 
 ## Credits
 

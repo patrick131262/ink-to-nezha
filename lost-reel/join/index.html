@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1A18">
+<title>Join · Restore the Lost Reel</title>
+<style>
+:root{--paper:#F2EADB;--card:#FBF7EF;--ink:#1C1A18;--red:#A23A2A;--redlt:#D9674F;--gold:#C9A866;--soft:#B9AE9C;--body:#5A5046}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--ink);background-image:radial-gradient(ellipse at 85% 0%,rgba(217,103,79,.2),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(201,168,102,.12),transparent 50%);background-attachment:fixed;color:var(--paper);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--soft)}
+.top span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b625a;display:inline-block;margin-right:7px;vertical-align:1px}
+.dot.ok{background:#7fb26a}.dot.bad{background:var(--redlt)}
+main{padding:10px 18px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+h1{font:700 32px/1.1 Georgia,"Times New Roman",serif}
+h2{font:700 26px/1.2 Georgia,"Times New Roman",serif}
+.cn{color:var(--redlt);font-size:22px;margin-top:6px;letter-spacing:2px}
+.eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:22px 0 8px}
+input{width:100%;font:600 22px/1.2 system-ui,-apple-system,sans-serif;padding:14px 16px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.08);color:var(--paper);outline:none}
+input:focus{border-color:var(--gold)}
+.btn{display:block;width:100%;margin-top:18px;padding:17px;border-radius:14px;border:0;font-weight:700;font-size:20px;background:var(--red);color:#fff}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:transparent;border:2px solid rgba(242,234,219,.3);color:var(--paper)}
+.muted{color:var(--soft)}
+.small{font-size:13px}
+.big{font:700 54px/1.05 Georgia,serif;color:var(--paper);margin:12px 0 4px;word-break:break-word}
+.huge{font:700 120px/1 Georgia,serif;color:var(--gold);text-align:center;margin:30px 0}
+.panel{margin-top:22px;padding:18px;border-radius:16px;background:rgba(255,255,255,.06)}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform 1s linear}
+.prompt{font:700 23px/1.25 system-ui,-apple-system,sans-serif;margin:8px 0 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.grid.long{grid-template-columns:1fr}
+.ans{min-height:118px;border:0;border-radius:16px;color:#fff;font-weight:700;font-size:18px;line-height:1.25;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .08s}
+.grid.long .ans{min-height:78px;flex-direction:row;align-items:center;gap:14px}
+.ans b{font-size:30px;line-height:1}
+.ans:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.seq{display:flex;gap:8px;margin-top:14px}
+.seq span{flex:1;height:54px;border-radius:12px;border:2px dashed rgba(242,234,219,.3);display:grid;place-items:center;font:700 24px/1 system-ui,sans-serif}
+.seq span.f{border-style:solid;border-color:var(--gold);background:rgba(201,168,102,.16)}
+.ord{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ord button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--paper);font-weight:600;font-size:18px;text-align:left}
+.ord button b{width:38px;height:38px;border-radius:9px;background:var(--paper);color:var(--ink);display:grid;place-items:center;font-size:19px;flex:none}
+.ord button.used{opacity:.28}
+.row{display:flex;gap:10px}
+.res{border-radius:20px;padding:28px 20px;text-align:center;margin-top:14px}
+.res.good{background:linear-gradient(160deg,#3d7d5c,#2a5a42)}.res.part{background:linear-gradient(160deg,#8a7630,#625520)}.res.bad{background:linear-gradient(160deg,#8f3426,#5f2219)}.res.none{background:#3a3430}
+.res .t{font:700 34px/1.1 Georgia,serif}
+.res .p{font:800 50px/1 system-ui,sans-serif;margin-top:14px}
+.res .s{margin-top:10px;color:rgba(255,255,255,.85);font-size:15px}
+.rank{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.07)}
+.rank b{font:700 44px/1 Georgia,serif;color:var(--gold)}
+.rank span{font-weight:700;font-size:20px}
+.fact{font-size:15px;color:var(--soft);margin-top:14px;line-height:1.45}
+.list{margin-top:14px;padding:0}
+.list li{list-style:none;display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:600}
+.list li i{font-style:normal;color:var(--gold);width:26px;flex:none}
+.list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li.me{color:var(--gold)}
+.center{text-align:center}
+.pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><span><i class="dot" id="dot"></i><span id="roomLab">Restore the Lost Reel</span></span><span id="meLab"></span></div>
+<main>
+  <section class="view on" id="vJoin">
+    <h1>Restore the Lost Reel</h1>
+    <p class="cn">修复失落的胶片</p>
+    <p class="muted" style="margin-top:14px">Answer on your phone, watch the big screen, and climb the leaderboard.</p>
+    <div id="roomBox"><label for="room">Room code</label><input id="room" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="5 letters on the big screen"></div>
+    <label for="name">Your name</label>
+    <input id="name" autocomplete="nickname" maxlength="16" placeholder="First name or nickname" enterkeyhint="go">
+    <button class="btn" id="joinBtn">Join the game</button>
+    <p class="muted small" style="margin-top:14px">Only your nickname and your answers are shared with the game.</p>
+  </section>
+
+  <section class="view" id="vWait">
+    <p class="eyebrow">You’re in</p>
+    <p class="big" id="wName"></p>
+    <p class="muted pulse" id="wCount">Joining…</p>
+    <div class="panel" id="noRoom" style="display:none;border:2px solid var(--redlt)"><p id="noRoomMsg"></p><button class="btn ghost" id="changeRoom">Change room code</button></div>
+    <div class="panel"><p>Keep this page open. Questions appear here when the host starts; the fastest correct answers score the most.</p></div>
+  </section>
+
+  <section class="view" id="vIdle">
+    <p class="eyebrow">Hold on</p>
+    <h2 style="margin-top:10px" id="iMsg">Watch the big screen</h2>
+    <div class="rank" id="iRank" style="display:none"><span id="iTotal"></span><b id="iPos"></b></div>
+  </section>
+
+  <section class="view" id="vReady">
+    <p class="eyebrow" id="rNum"></p>
+    <h2 style="margin-top:8px" id="rLab"></h2>
+    <p class="huge" id="rCount">3</p>
+    <p class="muted center">Eyes on the big screen…</p>
+  </section>
+
+  <section class="view" id="vQ">
+    <p class="eyebrow" id="qNum"></p>
+    <p class="prompt" id="qPrompt"></p>
+    <div class="bar"><i id="qBar"></i></div>
+    <div id="qBox"></div>
+  </section>
+
+  <section class="view" id="vLocked">
+    <p class="eyebrow">Answer locked in</p>
+    <p class="big" id="lAns" style="font-size:40px"></p>
+    <p class="muted pulse">Waiting for everyone else…</p>
+  </section>
+
+  <section class="view" id="vRes">
+    <div class="res none" id="resBox"><p class="t" id="resT"></p><p class="p" id="resP"></p><p class="s" id="resA"></p></div>
+    <div class="rank"><span id="resTotal">0 pts</span><b id="resRank"></b></div>
+    <p class="fact" id="resF"></p>
+  </section>
+
+  <section class="view" id="vBoard">
+    <p class="eyebrow">Leaderboard</p>
+    <div class="rank"><span id="bTotal"></span><b id="bPos"></b></div>
+    <ul class="list" id="bTop"></ul>
+  </section>
+
+  <section class="view" id="vEnd">
+    <p class="eyebrow">Final results</p>
+    <p class="huge" id="eRank" style="margin:18px 0 6px"></p>
+    <p class="center" id="eLine" style="font-weight:700;font-size:20px"></p>
+    <ul class="list" id="eTop"></ul>
+    <p class="muted center small" style="margin-top:18px">Thanks for playing! 谢谢</p>
+  </section>
+</main>
+
+<script src="mq.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var qs = new URLSearchParams(location.search);
+  var COLORS = ['#A23A2A', '#B8902F', '#3E7A82', '#4B3F6B', '#5E7F4A'], L = 'ABCDEF';
+  var room = (qs.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  var broker = Math.max(0, Math.min(MQ.BROKERS.length - 1, parseInt(qs.get('b') || '0', 10) || 0));
+  var pid = ls.get('lr-pid');
+  if (!pid || !/^[a-z0-9]{6,12}$/.test(pid)) { pid = (Math.random().toString(36).slice(2) + 'abcdefgh').slice(0, 8); ls.set('lr-pid', pid); }
+  var me = ls.get('lr-name') || '', st = null, mq = null, sent = {}, seq = [], tmr = 0, lastJoin = 0;
+
+  if (room) $('#roomBox').style.display = 'none'; else $('#room').value = ls.get('lr-room') || '';
+  $('#name').value = me;
+
+  function view(id) { document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === id); }); }
+  function clean(n) { return String(n || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function num(n) { return Number(n || 0).toLocaleString(); }
+
+  $('#joinBtn').onclick = join;
+  $('#name').addEventListener('keydown', function (e) { if (e.key === 'Enter') join(); });
+
+  function join() {
+    var n = clean($('#name').value); if (!n) { $('#name').focus(); return; }
+    if (!room) { room = $('#room').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (room.length < 4) { $('#room').focus(); return; } }
+    me = n; ls.set('lr-name', me); ls.set('lr-room', room);
+    $('#meLab').textContent = me; $('#roomLab').textContent = 'Room ' + room;
+    $('#wName').textContent = me; $('#wCount').textContent = 'Joining…'; $('#noRoom').style.display = 'none'; view('vWait');
+    connect(); wake();
+    clearTimeout(lookT); lookT = setTimeout(function () { if (!st) noRoom(); }, 8000);
+  }
+  var lookT = 0;
+  function noRoom() {
+    $('#noRoomMsg').textContent = 'Can’t find room ' + room + ' yet. Is the lobby open on the big screen, and does the code match?';
+    $('#noRoom').style.display = ''; $('#wCount').textContent = 'Still looking…';
+  }
+  $('#changeRoom').onclick = function () {
+    if (mq) { mq.close(); mq = null; } st = null; clearTimeout(lookT);
+    $('#roomBox').style.display = ''; $('#room').value = ''; $('#roomLab').textContent = 'Restore the Lost Reel';
+    room = ''; view('vJoin'); $('#room').focus();
+  };
+  function base() { return 'lostreel/v1/' + room; }
+  function sendJoin() { lastJoin = Date.now(); if (mq) mq.publish(base() + '/j', { p: pid, n: me }); }
+  function connect() {
+    if (mq) return;
+    mq = new MQ({ broker: broker, fixed: true,
+      onstatus: function (s) { $('#dot').className = 'dot' + (s === 'online' ? ' ok' : s === 'lost' ? ' bad' : ''); if (s === 'online') sendJoin(); },
+      onmessage: function (t, m) { if (t === base() + '/s') onState(m); } });
+    mq.subscribe(base() + '/s');
+  }
+  function onState(m) {
+    if (!m || typeof m !== 'object' || !m.ph) return;
+    st = m; $('#noRoom').style.display = 'none';
+    var inGame = m.pl && m.pl[pid];
+    if (!inGame && Date.now() - lastJoin > 2500) sendJoin();
+    if (inGame) $('#meLab').textContent = m.pl[pid];
+    render();
+  }
+  function mine() { return st && st.res && st.res[pid]; }
+
+  function render() {
+    clearInterval(tmr);
+    var m = st; if (!m) return;
+    if (m.ph === 'lobby') {
+      view('vWait'); $('#wName').textContent = (m.pl && m.pl[pid]) || me;
+      $('#wCount').textContent = m.pl && m.pl[pid] ? m.np + (m.np === 1 ? ' player' : ' players') + ' in the room' : 'Joining…';
+    } else if (m.ph === 'idle') {
+      view('vIdle'); $('#iMsg').textContent = m.msg || 'Watch the big screen';
+      var r = mine(); $('#iRank').style.display = r ? '' : 'none';
+      if (r) { $('#iTotal').textContent = num(r[2]) + ' pts'; $('#iPos').textContent = '#' + r[3]; }
+    } else if (m.ph === 'ready') {
+      view('vReady'); $('#rNum').textContent = 'Question ' + m.i + ' of ' + m.n; $('#rLab').textContent = m.label || '';
+      var left = m.left || 3; $('#rCount').textContent = left;
+      tmr = setInterval(function () { left--; $('#rCount').textContent = Math.max(1, left); if (left <= 1) clearInterval(tmr); }, 1000);
+    } else if (m.ph === 'q') {
+      if (sent[m.k] != null) locked(); else showQ();
+    } else if (m.ph === 'rev') showRes();
+    else if (m.ph === 'board') showBoard();
+    else if (m.ph === 'end') showEnd();
+  }
+
+  function showQ() {
+    var m = st; view('vQ');
+    $('#qNum').textContent = 'Question ' + m.i + ' of ' + m.n + (m.label ? ' · ' + m.label : '');
+    $('#qPrompt').textContent = m.prompt || '';
+    if (m.type === 'order') { seq = []; drawOrder(); }
+    else {
+      var opts = m.opts || [], long = opts.some(function (o) { return String(o).length > 26; });
+      var g = el('div', 'grid' + (long ? ' long' : ''));
+      opts.forEach(function (o, i) { var b = el('button', 'ans'); b.style.background = COLORS[i % COLORS.length]; b.append(el('b', '', L[i]), el('span', '', o)); b.onclick = function () { answer(i); }; g.append(b); });
+      var box = $('#qBox'); box.innerHTML = ''; box.append(g);
+    }
+    var T = m.T || 20, left = m.left || T, bar = $('#qBar');
+    bar.style.transition = 'none'; bar.style.transform = 'scaleX(' + left / T + ')'; void bar.offsetWidth; bar.style.transition = '';
+    tmr = setInterval(function () { left--; bar.style.transform = 'scaleX(' + Math.max(0, left / T) + ')'; if (left <= 0) clearInterval(tmr); }, 1000);
+  }
+  function drawOrder() {
+    var m = st, opts = m.opts || [], box = $('#qBox'); box.innerHTML = '';
+    var s = el('div', 'seq'); opts.forEach(function (_, i) { var sp = el('span', seq[i] ? 'f' : '', seq[i] || ''); s.append(sp); }); box.append(s);
+    var list = el('div', 'ord');
+    opts.forEach(function (o, i) { var b = el('button', seq.indexOf(L[i]) >= 0 ? 'used' : ''); b.append(el('b', '', L[i]), el('span', '', o)); b.onclick = function () { if (seq.indexOf(L[i]) < 0) { seq.push(L[i]); buzz(10); drawOrder(); } }; list.append(b); });
+    box.append(list);
+    var row = el('div', 'row'), undo = el('button', 'btn ghost', 'Undo'), send = el('button', 'btn', 'Send order');
+    undo.onclick = function () { seq.pop(); drawOrder(); };
+    send.disabled = seq.length !== opts.length; send.onclick = function () { answer(seq.join('')); };
+    row.append(undo, send); box.append(row);
+  }
+  function answer(a) {
+    if (!st || st.ph !== 'q' || sent[st.k] != null) return;
+    sent[st.k] = a; mq.publish(base() + '/a', { p: pid, k: st.k, a: a }); buzz(30); locked();
+  }
+  function locked() {
+    clearInterval(tmr); view('vLocked');
+    var a = sent[st.k];
+    $('#lAns').textContent = typeof a === 'number' ? L[a] + ' · ' + ((st.opts || [])[a] || '') : String(a).split('').join(' ');
+  }
+  function showRes() {
+    view('vRes'); var r = mine(), cls = 'none', title = 'No answer this time';
+    if (r) {
+      if (!r[5]) { cls = 'none'; title = 'No answer this time'; }
+      else if (r[0] >= 1) { cls = 'good'; title = r[4] >= 3 ? 'Correct! ' + r[4] + ' in a row' : 'Correct!'; }
+      else if (r[0] > 0) { cls = 'part'; title = 'Partly right'; }
+      else { cls = 'bad'; title = 'Not this time'; }
+      $('#resTotal').textContent = num(r[2]) + ' pts'; $('#resRank').textContent = '#' + r[3];
+    }
+    $('#resBox').className = 'res ' + cls; $('#resT').textContent = title; $('#resP').textContent = '+' + num(r ? r[1] : 0);
+    $('#resA').textContent = st.ans ? 'Answer: ' + st.ans : ''; $('#resF').textContent = st.fact || '';
+    buzz(cls === 'good' ? [40, 60, 40] : 120);
+  }
+  function topList(ul) {
+    ul.innerHTML = ''; var r = mine();
+    (st.top || []).forEach(function (t, i) { var li = el('li', r && r[3] === i + 1 ? 'me' : ''); li.append(el('i', '', i + 1), el('span', '', t[0]), el('b', '', num(t[1]))); ul.append(li); });
+  }
+  function showBoard() {
+    view('vBoard'); var r = mine();
+    $('#bTotal').textContent = r ? num(r[2]) + ' pts' : ''; $('#bPos').textContent = r ? '#' + r[3] : '';
+    topList($('#bTop'));
+  }
+  function showEnd() {
+    view('vEnd'); var r = mine();
+    $('#eRank').textContent = r ? '#' + r[3] : '–';
+    $('#eLine').textContent = r ? num(r[2]) + ' points · ' + (st.np || 0) + ' players' : '';
+    topList($('#eTop'));
+    if (r && r[3] <= 3) buzz([60, 80, 60, 80, 200]);
+  }
+
+  var lock = null;
+  function wake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); } catch (e) {} }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && mq) wake(); });
+
+  /* preview screens without a game: ?preview=lobby|ready|q|order|locked|rev|board|end */
+  var pv = qs.get('preview');
+  if (pv) {
+    me = 'Mei'; room = room || 'K7QPM'; $('#meLab').textContent = me; $('#roomLab').textContent = 'Room ' + room;
+    var pl = {}; pl[pid] = 'Mei';
+    var top = [['Mei', 4210], ['Jordan', 3980], ['Sam', 3720], ['Alex', 3100], ['Priya', 2890]];
+    var states = {
+      lobby: { ph: 'lobby', np: 18 },
+      ready: { ph: 'ready', i: 3, n: 13, label: 'The pioneers', left: 3 },
+      q: { ph: 'q', k: 'x', i: 4, n: 13, label: 'Name that technique', prompt: 'How was this made?', type: 'choice', opts: ['Rotoscoping', 'Cel animation', 'Stop-motion puppets', 'Paper-cut'], T: 20, left: 14 },
+      order: { ph: 'q', k: 'y', i: 12, n: 13, label: 'Fix the timeline', prompt: 'Put them in order, oldest first!', type: 'order', opts: ['Black Cat Detective', 'Ne Zha 2', 'Princess Iron Fan', 'Pleasant Goat', 'Where Is Mama?'], T: 30, left: 22 },
+      locked: { ph: 'q', k: 'z', i: 4, n: 13, opts: ['Rotoscoping', 'Cel animation', 'Stop-motion puppets', 'Paper-cut'], T: 20, left: 9 },
+      rev: { ph: 'rev', ans: 'C · Stop-motion puppets', fact: 'Stop-motion: real puppets moved a little and photographed one frame at a time. Magic Brush (1955).', res: {} },
+      board: { ph: 'board', top: top, res: {} },
+      end: { ph: 'end', np: 18, top: top, res: {} }
+    };
+    var s = states[pv] || states.q; s.pl = pl; s.np = s.np || 18;
+    if (s.res) s.res[pid] = pv === 'rev' ? [1, 860, 4210, 1, 3, 1] : [1, 0, 4210, 1, 3, 1];
+    if (pv === 'locked') sent.z = 2;
+    st = s; render();
+  }
+})();
+</script>
+</body>
+</html>
